@@ -1,0 +1,47 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for f in src/*.py src/sourcekit/*.py; do python3 -c 'import ast,pathlib,sys; ast.parse(pathlib.Path(sys.argv[1]).read_text())' "$f"; done
+for f in src/* src/live/* src/ports/user/*/files/*; do
+    if [ -f "$f" ]; then
+        case "$(head -c 16 "$f")" in
+            '#!/bin/sh'*) sh -n "$f";;
+            '#!/bin/bash'*) bash -n "$f";;
+        esac
+    fi
+done
+python3 src/audit.py
+python3 src/firmware-check.py | tee release/audit/firmware-checks.txt
+python3 src/checkiso.py | tee release/audit/boot-checks.txt
+python3 src/check-disk.py | tee release/audit/disk-checks.txt
+python3 src/clients.py
+python3 src/gather.py
+python3 src/catalog.py
+(cd build && sha256sum -c --quiet ../release/audit/inputs.sha256)
+(cd build/test/toolchain && sha256sum -c --quiet ../../../release/audit/toolchain.sha256)
+(cd release && sha256sum -c SCRAP-G15-5511-v0.3-x86_64.iso.sha256)
+python3 - <<'PY'
+from pathlib import Path
+import csv,hashlib,subprocess as sp
+r=Path('release')
+w=[x.split('=')[0] for x in (r/'audit/world').read_text().splitlines() if not x.startswith('!')]
+items=[a for l in (r/'COMPONENTS.zh-CN.md').read_text().splitlines() if l.startswith('| ') for a in l.split('|')[2].split()][2:]
+assert sorted(w)==sorted(items)
+pkg=list(csv.DictReader((r/'audit/packages.tsv').open(),delimiter='\t'))
+orig=list(csv.DictReader((r/'audit/source-index.tsv').open(),delimiter='\t'))
+assert sorted(row['package'] for row in pkg)==sorted(p for row in orig for p in row['packages'].split(','))
+for row in orig:
+    p=Path(row['recipe_path'])
+    assert hashlib.sha256(p.read_bytes()).hexdigest()==row['recipe_sha256']
+    if row['commit']!='local':
+        rel=row['cports_recipe'].split(row['commit']+'/')[1]
+        assert sp.check_output(['git','--git-dir=build/test/history-check.git','show',row['commit']+':'+rel])==p.read_bytes()
+assert (r/'MANUAL.zh-CN.md').read_bytes()==Path('build/profile-audit/usr/share/g15/MANUAL.zh-CN.md').read_bytes()
+assert not any(p.is_symlink() or p.suffix in ('.rsa','.key','.temporary') or p.name in ('config.toml','config.yaml','desktop.pub','provider-env','auth.json','models.json') for p in r.rglob('*'))
+iso,=r.glob('*.iso')
+assert iso.stat().st_mode & 0o077 == 0
+with iso.open('rb') as f:h=hashlib.file_digest(f,'sha256').hexdigest()
+sp.run(['python3', 'src/ventoy-test.py', '--verify'], check=True)
+sp.run(['python3', '-B', 'src/sourcekit/build.py', '--check'], check=True)
+print('Local ISO matches virtual Ventoy copy. All recipes, CLI metadata and hardware checks pass.')
+PY

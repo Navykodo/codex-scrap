@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../build"
+umask 077
+export LD_LIBRARY_PATH="$PWD/vm/usr/lib/x86_64-linux-gnu"
+mkdir -p iso/{EFI/BOOT,boot/grub,live}
+cp ../src/grub.cfg iso/boot/grub/grub.cfg
+cp ../src/live/README.zh-CN.md iso/README.zh-CN.md
+echo 'Dell G15 5511 / Chimera x86_64' >iso/live/scrap-03
+grep -qx linux-g15 payload/world
+rm -rf -- pkglinux
+mkdir pkglinux
+bin/apk --keys-dir "$PWD/payload/keys" extract --no-chown --destination pkglinux payload/repo/x86_64/linux-g15-6*.apk
+cp pkglinux/usr/lib/modules/*/apk-dist/boot/vmlinuz-* iso/live/vmlinuz
+file iso/live/vmlinuz | grep g15

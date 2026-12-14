@@ -1,5 +1,40 @@
 # codex-scrap
 
+SCRAP 的[可编辑源码](scrap/0.3/)、[完整源码分包](https://github.com/Navykodo/codex-scrap/releases/tag/scrap-0.3-sources)和[后续制盘流程](scrap/next/)都在这里。下方保留[原来的 Codex 热修](#在戴尔上安装)。两件事可以单独进行。
+
+## 取回 SCRAP 0.3 源码
+
+只想读或修改系统自己的代码，先拉取仓库。下面使用戴尔的 scrap 账号。
+
+```sh
+git clone --depth 1 --no-tags https://github.com/Navykodo/codex-scrap.git /home/scrap/codex-scrap
+```
+
+已有仓库时用 `git -C /home/scrap/codex-scrap pull --ff-only` 更新。桌面和安装器直接看 [源码导航](scrap/0.3/)。要查某个 APK、只下载合成器的上游源码，或保存整个发行版的源码，分别使用下面三条命令。
+
+```sh
+python3 /home/scrap/codex-scrap/sources.py scrap-session --list
+python3 /home/scrap/codex-scrap/sources.py dwl
+python3 /home/scrap/codex-scrap/sources.py --all
+```
+
+普通用户即可运行。默认保存到 /home/scrap/SCRAP-sources/0.3，整套约 3.87 GB。每份文件都核对 SHA-256，重跑时复用校验通过的副本。有修改的文件会保留原样，想重新下载可以用 `--output /home/scrap/SCRAP-clean` 指定新目录。
+
+按包下载会在分包里读取需要的字节，返回原始压缩包，同时打印可编辑的配方路径。已有整套分包时自动从本地读取。镜像已挂载在 /mnt/scrap 时，可用 `python3 /home/scrap/codex-scrap/sources.py dwl --media /mnt/scrap/sources` 离线读取。脚本不会安装软件、改系统配置或覆盖个人修改。
+
+| 分包 | 用途 |
+| --- | --- |
+| scrap.tar | 先打开这里。包含系统代码、配置、配方、补丁、索引和三次独立的硬盘更新 |
+| base.tar | 基础系统、桌面和其余上游源码，包括 dwl、foot、PipeWire |
+| kernel-llvm-mesa.tar | Linux、LLVM、Mesa、Intel 媒体驱动 |
+| development.tar | Codex、Mihomo、依赖归档、V8 主源码、cports 基线及配方用到的预编译输入 |
+| firefox.tar | Firefox 源码 |
+| fonts.tar | Noto CJK 字体数据 |
+
+与私人 ISO 相分离的公开源码使用示例用户名及网段，不提供个人配置、代理节点、配对身份或私钥。固件与预编译输入的具体范围见[交付说明](scrap/0.3/#原版更新和公开边界)。GitHub 页面自动提供的 ZIP 只打包 Git 文件。用 `--all` 或 Release 的六个 tar 下载完整分包。
+
+## Codex 执行命令热修
+
 修复 SCRAP 0.3 上 Codex 能聊天、执行命令却提示缺少 `/usr/bin/codex-code-mode-host` 的问题。适用于 x86_64、musl 和 SCRAP 的 `codex-cli 0.177.3-r3`。无需 SSH、重装或重启电脑。
 
 ## 在戴尔上安装

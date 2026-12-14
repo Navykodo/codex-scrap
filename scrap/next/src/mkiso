@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../build"
+umask 077
+export LD_LIBRARY_PATH="$PWD/vm/usr/lib/x86_64-linux-gnu"
+mkdir -p ../release
+python3 -B ../src/sourcekit/build.py
+out="$PWD/../release/SCRAP-G15-5511-v0.3-x86_64.iso"
+modules='part_gpt part_msdos fat iso9660 normal linux efi_gop efi_uga video video_fb font gfxterm terminal search search_fs_file configfile echo test boot reboot halt'
+grub-mkstandalone -O x86_64-efi --locales="" --fonts="unicode" --install-modules="$modules" --modules="$modules" -o iso/EFI/BOOT/BOOTX64.EFI "boot/grub/grub.cfg=iso/boot/grub/grub.cfg"
+rm -f iso/efi.img
+truncate -s 8M iso/efi.img
+mkfs.fat -n G15_EFI iso/efi.img
+mmd -i iso/efi.img ::EFI ::EFI/BOOT
+mcopy -i iso/efi.img iso/EFI/BOOT/BOOTX64.EFI ::EFI/BOOT/
+vm/usr/bin/xorriso -as mkisofs -iso-level 3 -R -J -V SCRAP_03 -e efi.img -no-emul-boot -o "$out.next" iso
+python3 -B ../src/sourcekit/check.py "$out.next" iso/sources
+chmod 600 "$out.next"
+mv "$out.next" "$out"
+( cd "$(dirname "$out")"; sha256sum "$(basename "$out")" >"$(basename "$out").sha256" )
