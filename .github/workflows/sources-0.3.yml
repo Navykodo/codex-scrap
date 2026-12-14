@@ -19,8 +19,8 @@ jobs:
           git fetch -q --no-tags --depth=1 "$base" refs/tags/scrap-0.3-pack-01
           test "$(git rev-parse FETCH_HEAD)" = 01c6190bd1f37e4b2f4b78770749c507dfd28d2c
           git checkout -q --detach FETCH_HEAD
-          git clone -q --depth=1 --branch scrap-0.3-source-inputs-2 --single-branch "$base" inputs
-          test "$(git -C inputs rev-parse HEAD)" = cc5c7f21300fae6d09da2222d0055e9151079992
+          git clone -q --depth=1 --branch scrap-0.3-source-inputs-3 --single-branch "$base" inputs
+          test "$(git -C inputs rev-parse HEAD)" = 04560fef0da681efe5922bef5d3577f56dce24de
           git fetch -q --no-tags --depth=1 "$base" refs/tags/scrap-0.3-sources
           test "$(git rev-parse FETCH_HEAD)" = 587015649688d96398a84e97dbb727debddaf64a
           git show FETCH_HEAD:scrap/archives/SHA256SUMS | cmp - SHA256SUMS
