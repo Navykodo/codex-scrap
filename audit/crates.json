@@ -1,0 +1,4609 @@
+{
+  "packages": [
+    {
+      "name": "adler2",
+      "version": "2.0.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "aho-corasick",
+      "version": "1.1.4",
+      "source": "crates.io",
+      "dependencies": [
+        234
+      ]
+    },
+    {
+      "name": "allocator-api2",
+      "version": "0.2.21",
+      "source": "crates.io"
+    },
+    {
+      "name": "anstream",
+      "version": "0.6.21",
+      "source": "crates.io",
+      "dependencies": [
+        4,
+        5,
+        6,
+        79,
+        213,
+        449
+      ]
+    },
+    {
+      "name": "anstyle",
+      "version": "1.0.13",
+      "source": "crates.io"
+    },
+    {
+      "name": "anstyle-parse",
+      "version": "0.2.7",
+      "source": "crates.io",
+      "dependencies": [
+        449
+      ]
+    },
+    {
+      "name": "anstyle-query",
+      "version": "1.1.5",
+      "source": "crates.io"
+    },
+    {
+      "name": "anyhow",
+      "version": "1.0.103",
+      "source": "crates.io"
+    },
+    {
+      "name": "arc-swap",
+      "version": "1.9.0",
+      "source": "crates.io",
+      "dependencies": [
+        338
+      ]
+    },
+    {
+      "name": "arrayref",
+      "version": "0.3.9",
+      "source": "crates.io"
+    },
+    {
+      "name": "arrayvec",
+      "version": "0.7.6",
+      "source": "crates.io",
+      "dependencies": [
+        466
+      ]
+    },
+    {
+      "name": "async-channel",
+      "version": "2.5.0",
+      "source": "crates.io",
+      "dependencies": [
+        82,
+        124,
+        146,
+        277
+      ]
+    },
+    {
+      "name": "async-compression",
+      "version": "0.4.44",
+      "source": "crates.io",
+      "dependencies": [
+        80,
+        81,
+        277,
+        410
+      ]
+    },
+    {
+      "name": "async-trait",
+      "version": "0.1.89",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "atomic",
+      "version": "0.6.1",
+      "source": "crates.io",
+      "dependencies": [
+        27
+      ]
+    },
+    {
+      "name": "atomic-waker",
+      "version": "1.1.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "autocfg",
+      "version": "1.5.1",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "aws-lc-rs",
+      "version": "1.18.1",
+      "source": "crates.io",
+      "dependencies": [
+        18,
+        443,
+        466
+      ]
+    },
+    {
+      "name": "aws-lc-sys",
+      "version": "0.45.0",
+      "source": "crates.io",
+      "dependencies": [
+        33,
+        46,
+        115,
+        142,
+        278
+      ]
+    },
+    {
+      "name": "axum",
+      "version": "0.8.8",
+      "source": "crates.io",
+      "dependencies": [
+        20,
+        21,
+        30,
+        152,
+        178,
+        179,
+        180,
+        183,
+        187,
+        216,
+        233,
+        234,
+        235,
+        272,
+        277,
+        349,
+        352,
+        353,
+        358,
+        389,
+        410,
+        415,
+        421,
+        423,
+        424
+      ]
+    },
+    {
+      "name": "axum-core",
+      "version": "0.5.6",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        146,
+        178,
+        179,
+        180,
+        235,
+        277,
+        389,
+        423,
+        424
+      ]
+    },
+    {
+      "name": "base64",
+      "version": "0.22.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "bindgen",
+      "version": "0.72.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        23,
+        34,
+        41,
+        214,
+        229,
+        286,
+        287,
+        311,
+        323,
+        330,
+        363,
+        387
+      ]
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.1",
+      "source": "crates.io",
+      "dependencies": [
+        349
+      ]
+    },
+    {
+      "name": "blake3",
+      "version": "1.8.2",
+      "source": "crates.io",
+      "dependencies": [
+        9,
+        10,
+        33,
+        35,
+        85,
+        106,
+        320
+      ]
+    },
+    {
+      "name": "block-buffer",
+      "version": "0.10.4",
+      "source": "crates.io",
+      "dependencies": [
+        153
+      ]
+    },
+    {
+      "name": "bstr",
+      "version": "1.12.1",
+      "source": "crates.io",
+      "dependencies": [
+        234,
+        324,
+        348
+      ]
+    },
+    {
+      "name": "bytemuck",
+      "version": "1.25.0",
+      "source": "crates.io",
+      "dependencies": [
+        28
+      ]
+    },
+    {
+      "name": "bytemuck_derive",
+      "version": "1.10.2",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "byteorder-lite",
+      "version": "0.1.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "bytes",
+      "version": "1.12.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "calendrical_calculations",
+      "version": "0.2.4",
+      "source": "crates.io",
+      "dependencies": [
+        89,
+        112
+      ]
+    },
+    {
+      "name": "caseless",
+      "version": "0.2.2",
+      "source": "crates.io",
+      "dependencies": [
+        440
+      ]
+    },
+    {
+      "name": "cc",
+      "version": "1.2.55",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        132,
+        218,
+        221,
+        363
+      ]
+    },
+    {
+      "name": "cexpr",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        246
+      ]
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.4",
+      "source": "crates.io"
+    },
+    {
+      "name": "cfg_aliases",
+      "version": "0.1.1",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "cfg_aliases",
+      "version": "0.2.1",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "chacha20",
+      "version": "0.10.2",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        91,
+        315
+      ]
+    },
+    {
+      "name": "chardetng",
+      "version": "0.1.17",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        118,
+        234
+      ]
+    },
+    {
+      "name": "chrono",
+      "version": "0.4.43",
+      "source": "crates.io",
+      "dependencies": [
+        188,
+        250,
+        348
+      ]
+    },
+    {
+      "name": "clang-sys",
+      "version": "1.8.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        165,
+        221,
+        222
+      ]
+    },
+    {
+      "name": "clap",
+      "version": "4.5.58",
+      "source": "crates.io",
+      "dependencies": [
+        43,
+        44
+      ]
+    },
+    {
+      "name": "clap_builder",
+      "version": "4.5.58",
+      "source": "crates.io",
+      "dependencies": [
+        3,
+        4,
+        45,
+        373,
+        396
+      ]
+    },
+    {
+      "name": "clap_derive",
+      "version": "4.5.55",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        175,
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "clap_lex",
+      "version": "1.0.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "cmake",
+      "version": "0.1.57",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        33
+      ]
+    },
+    {
+      "name": "codex-api",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        11,
+        21,
+        30,
+        40,
+        49,
+        55,
+        62,
+        74,
+        76,
+        77,
+        125,
+        144,
+        178,
+        325,
+        334,
+        340,
+        348,
+        352,
+        398,
+        410,
+        415,
+        416,
+        425,
+        435,
+        445,
+        450
+      ]
+    },
+    {
+      "name": "codex-async-utils",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        313,
+        410,
+        416
+      ]
+    },
+    {
+      "name": "codex-client",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        55,
+        125,
+        144,
+        178,
+        313,
+        410,
+        425,
+        445
+      ]
+    },
+    {
+      "name": "codex-code-mode-host",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        7,
+        19,
+        42,
+        51,
+        52,
+        59,
+        60,
+        62,
+        144,
+        290,
+        352,
+        410,
+        414,
+        416,
+        417,
+        425,
+        431,
+        450
+      ],
+      "root": true
+    },
+    {
+      "name": "codex-code-mode-protocol",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        62,
+        165,
+        290,
+        294,
+        348,
+        352,
+        410,
+        416,
+        417,
+        419,
+        420
+      ]
+    },
+    {
+      "name": "codex-code-mode-runtime",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        21,
+        51,
+        61,
+        62,
+        64,
+        69,
+        76,
+        102,
+        144,
+        259,
+        348,
+        352,
+        355,
+        410,
+        416,
+        425,
+        451
+      ]
+    },
+    {
+      "name": "codex-execpolicy-rules",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        32,
+        63,
+        241,
+        348,
+        363,
+        398,
+        440
+      ]
+    },
+    {
+      "name": "codex-extension-items",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        63,
+        70,
+        340,
+        348,
+        352,
+        355,
+        433
+      ]
+    },
+    {
+      "name": "codex-http-client",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        30,
+        74,
+        144,
+        178,
+        179,
+        182,
+        242,
+        259,
+        321,
+        327,
+        334,
+        335,
+        336,
+        348,
+        352,
+        354,
+        360,
+        398,
+        410,
+        425,
+        429,
+        445,
+        474
+      ]
+    },
+    {
+      "name": "codex-http-headers-helper",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        7,
+        71,
+        72,
+        178,
+        348,
+        352,
+        410
+      ]
+    },
+    {
+      "name": "codex-model-provider-info",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        49,
+        55,
+        62,
+        73,
+        178,
+        340,
+        348
+      ]
+    },
+    {
+      "name": "codex-network-policy-types",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        340,
+        348
+      ]
+    },
+    {
+      "name": "codex-otel",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        8,
+        30,
+        40,
+        47,
+        55,
+        56,
+        57,
+        62,
+        63,
+        71,
+        75,
+        76,
+        125,
+        154,
+        178,
+        259,
+        260,
+        261,
+        262,
+        264,
+        265,
+        267,
+        327,
+        348,
+        352,
+        376,
+        398,
+        410,
+        425,
+        429,
+        431
+      ]
+    },
+    {
+      "name": "codex-otel-trace-websocket",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        7,
+        19,
+        144,
+        410,
+        425
+      ]
+    },
+    {
+      "name": "codex-plugin-host",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        71,
+        72,
+        144,
+        221,
+        348,
+        352,
+        410,
+        416
+      ]
+    },
+    {
+      "name": "codex-protocol",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        39,
+        40,
+        48,
+        53,
+        54,
+        55,
+        58,
+        63,
+        66,
+        67,
+        68,
+        70,
+        73,
+        76,
+        104,
+        118,
+        162,
+        166,
+        178,
+        192,
+        195,
+        203,
+        219,
+        307,
+        340,
+        346,
+        348,
+        352,
+        355,
+        374,
+        376,
+        391,
+        398,
+        410,
+        425,
+        433,
+        450,
+        458
+      ]
+    },
+    {
+      "name": "codex-utils-absolute-path",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        110,
+        115,
+        340,
+        348,
+        433
+      ]
+    },
+    {
+      "name": "codex-utils-audio",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        21,
+        62,
+        65,
+        76,
+        378,
+        380,
+        398,
+        425
+      ]
+    },
+    {
+      "name": "codex-utils-cache",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        230,
+        358,
+        410
+      ]
+    },
+    {
+      "name": "codex-utils-cached-str",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        340,
+        348,
+        372,
+        433
+      ]
+    },
+    {
+      "name": "codex-utils-image",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        21,
+        24,
+        65,
+        207,
+        236,
+        240,
+        279,
+        398,
+        410
+      ]
+    },
+    {
+      "name": "codex-utils-model-facing-id",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        24,
+        340,
+        348,
+        352,
+        398,
+        425
+      ]
+    },
+    {
+      "name": "codex-utils-output-truncation",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        62,
+        76,
+        352
+      ]
+    },
+    {
+      "name": "codex-utils-path-uri",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        21,
+        63,
+        340,
+        348,
+        398,
+        433,
+        445,
+        446
+      ]
+    },
+    {
+      "name": "codex-utils-process",
+      "version": "0.177.3",
+      "source": "local"
+    },
+    {
+      "name": "codex-utils-pty",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        7,
+        221,
+        244,
+        281,
+        410
+      ]
+    },
+    {
+      "name": "codex-utils-redacted-string",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        340,
+        348
+      ]
+    },
+    {
+      "name": "codex-utils-rustls-provider",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        334
+      ]
+    },
+    {
+      "name": "codex-utils-stream-parser",
+      "version": "0.177.3",
+      "source": "local"
+    },
+    {
+      "name": "codex-utils-string",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        325,
+        348,
+        352
+      ]
+    },
+    {
+      "name": "codex-websocket-client",
+      "version": "0.177.3",
+      "source": "local",
+      "dependencies": [
+        55,
+        144,
+        334,
+        410,
+        413,
+        415,
+        425,
+        445
+      ]
+    },
+    {
+      "name": "color_quant",
+      "version": "1.1.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "colorchoice",
+      "version": "1.0.4",
+      "source": "crates.io"
+    },
+    {
+      "name": "compression-codecs",
+      "version": "0.4.39",
+      "source": "crates.io",
+      "dependencies": [
+        81,
+        135,
+        234,
+        474,
+        475
+      ]
+    },
+    {
+      "name": "compression-core",
+      "version": "0.4.34",
+      "source": "crates.io"
+    },
+    {
+      "name": "concurrent-queue",
+      "version": "2.5.0",
+      "source": "crates.io",
+      "dependencies": [
+        96
+      ]
+    },
+    {
+      "name": "const-hex",
+      "version": "1.17.0",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        90,
+        289,
+        349
+      ]
+    },
+    {
+      "name": "const-oid",
+      "version": "0.9.6",
+      "source": "crates.io"
+    },
+    {
+      "name": "constant_time_eq",
+      "version": "0.3.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "convert_case",
+      "version": "0.10.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        441
+      ]
+    },
+    {
+      "name": "cookie",
+      "version": "0.18.3",
+      "source": "crates.io",
+      "dependencies": [
+        272,
+        403,
+        453
+      ]
+    },
+    {
+      "name": "cookie_store",
+      "version": "0.22.1",
+      "source": "crates.io",
+      "dependencies": [
+        87,
+        113,
+        205,
+        229,
+        304,
+        348,
+        350,
+        352,
+        403,
+        445
+      ]
+    },
+    {
+      "name": "core_maths",
+      "version": "0.1.1",
+      "source": "crates.io",
+      "dependencies": [
+        223
+      ]
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.2.17",
+      "source": "crates.io"
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.3.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "crc32fast",
+      "version": "1.5.0",
+      "source": "crates.io",
+      "dependencies": [
+        35
+      ]
+    },
+    {
+      "name": "critical-section",
+      "version": "1.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "crossbeam-deque",
+      "version": "0.8.6",
+      "source": "crates.io",
+      "dependencies": [
+        95,
+        96
+      ]
+    },
+    {
+      "name": "crossbeam-epoch",
+      "version": "0.9.20",
+      "source": "crates.io",
+      "dependencies": [
+        96
+      ]
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.21",
+      "source": "crates.io"
+    },
+    {
+      "name": "crypto-common",
+      "version": "0.1.7",
+      "source": "crates.io",
+      "dependencies": [
+        153,
+        316,
+        436
+      ]
+    },
+    {
+      "name": "darling",
+      "version": "0.21.3",
+      "source": "crates.io",
+      "dependencies": [
+        99,
+        100
+      ]
+    },
+    {
+      "name": "darling_core",
+      "version": "0.21.3",
+      "source": "crates.io",
+      "dependencies": [
+        136,
+        204,
+        287,
+        311,
+        373,
+        387
+      ]
+    },
+    {
+      "name": "darling_macro",
+      "version": "0.21.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        99,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "data-encoding",
+      "version": "2.10.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "deno_core_icudata",
+      "version": "0.78.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "deranged",
+      "version": "0.5.9",
+      "source": "crates.io",
+      "dependencies": [
+        349
+      ]
+    },
+    {
+      "name": "derive_more",
+      "version": "2.1.1",
+      "source": "crates.io",
+      "dependencies": [
+        105
+      ]
+    },
+    {
+      "name": "derive_more-impl",
+      "version": "2.1.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        86,
+        287,
+        311,
+        331,
+        387,
+        442
+      ]
+    },
+    {
+      "name": "digest",
+      "version": "0.10.7",
+      "source": "crates.io",
+      "dependencies": [
+        25,
+        84,
+        97,
+        377
+      ]
+    },
+    {
+      "name": "diplomat",
+      "version": "0.15.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        109,
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "diplomat-runtime",
+      "version": "0.15.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "diplomat_core",
+      "version": "0.15.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        348,
+        368,
+        371,
+        387
+      ]
+    },
+    {
+      "name": "dirs",
+      "version": "6.0.0",
+      "source": "crates.io",
+      "dependencies": [
+        111
+      ]
+    },
+    {
+      "name": "dirs-sys",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "dependencies": [
+        221,
+        266
+      ]
+    },
+    {
+      "name": "displaydoc",
+      "version": "0.2.5",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "document-features",
+      "version": "0.2.12",
+      "source": "crates.io",
+      "dependencies": [
+        227
+      ]
+    },
+    {
+      "name": "downcast-rs",
+      "version": "1.2.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "dunce",
+      "version": "1.0.5",
+      "source": "crates.io"
+    },
+    {
+      "name": "dyn-clone",
+      "version": "1.0.20",
+      "source": "crates.io"
+    },
+    {
+      "name": "either",
+      "version": "1.15.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        348
+      ]
+    },
+    {
+      "name": "encoding_rs",
+      "version": "0.8.35",
+      "source": "crates.io",
+      "dependencies": [
+        35
+      ]
+    },
+    {
+      "name": "enumflags2",
+      "version": "0.7.12",
+      "source": "crates.io",
+      "dependencies": [
+        120,
+        348
+      ]
+    },
+    {
+      "name": "enumflags2_derive",
+      "version": "0.7.12",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "errno",
+      "version": "0.3.14",
+      "source": "crates.io",
+      "dependencies": [
+        221
+      ]
+    },
+    {
+      "name": "event-listener",
+      "version": "5.4.1",
+      "source": "crates.io",
+      "dependencies": [
+        82,
+        268,
+        277
+      ]
+    },
+    {
+      "name": "event-listener-strategy",
+      "version": "0.5.4",
+      "source": "crates.io",
+      "dependencies": [
+        123,
+        277
+      ]
+    },
+    {
+      "name": "eventsource-stream",
+      "version": "0.2.3",
+      "source": "crates.io",
+      "dependencies": [
+        146,
+        246,
+        277
+      ]
+    },
+    {
+      "name": "extended",
+      "version": "0.1.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "fastrand",
+      "version": "2.5.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "fax",
+      "version": "0.2.6",
+      "source": "crates.io",
+      "dependencies": [
+        129
+      ]
+    },
+    {
+      "name": "fax_derive",
+      "version": "0.2.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "fdeflate",
+      "version": "0.3.7",
+      "source": "crates.io",
+      "dependencies": [
+        365
+      ]
+    },
+    {
+      "name": "filedescriptor",
+      "version": "0.8.3",
+      "source": "crates.io",
+      "dependencies": [
+        221,
+        397
+      ]
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.9",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "fixed_decimal",
+      "version": "0.7.2",
+      "source": "crates.io",
+      "dependencies": [
+        112,
+        368,
+        459
+      ]
+    },
+    {
+      "name": "fixedbitset",
+      "version": "0.5.7",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "flate2",
+      "version": "1.1.8",
+      "source": "crates.io",
+      "dependencies": [
+        92,
+        238,
+        471
+      ]
+    },
+    {
+      "name": "fnv",
+      "version": "1.0.7",
+      "source": "crates.io"
+    },
+    {
+      "name": "foldhash",
+      "version": "0.1.5",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "foldhash",
+      "version": "0.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "foreign-types",
+      "version": "0.3.2",
+      "source": "crates.io",
+      "dependencies": [
+        140
+      ]
+    },
+    {
+      "name": "foreign-types-shared",
+      "version": "0.1.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "form_urlencoded",
+      "version": "1.2.3",
+      "source": "crates.io",
+      "dependencies": [
+        272
+      ]
+    },
+    {
+      "name": "fs_extra",
+      "version": "1.3.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "fslock",
+      "version": "0.2.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        221
+      ]
+    },
+    {
+      "name": "futures",
+      "version": "0.3.34",
+      "source": "crates.io",
+      "dependencies": [
+        145,
+        146,
+        147,
+        148,
+        150,
+        151,
+        152
+      ]
+    },
+    {
+      "name": "futures-channel",
+      "version": "0.3.34",
+      "source": "crates.io",
+      "dependencies": [
+        146,
+        150
+      ]
+    },
+    {
+      "name": "futures-core",
+      "version": "0.3.34",
+      "source": "crates.io"
+    },
+    {
+      "name": "futures-executor",
+      "version": "0.3.34",
+      "source": "crates.io",
+      "dependencies": [
+        146,
+        151,
+        152
+      ]
+    },
+    {
+      "name": "futures-io",
+      "version": "0.3.34",
+      "source": "crates.io"
+    },
+    {
+      "name": "futures-macro",
+      "version": "0.3.34",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        388
+      ]
+    },
+    {
+      "name": "futures-sink",
+      "version": "0.3.34",
+      "source": "crates.io"
+    },
+    {
+      "name": "futures-task",
+      "version": "0.3.34",
+      "source": "crates.io"
+    },
+    {
+      "name": "futures-util",
+      "version": "0.3.34",
+      "source": "crates.io",
+      "dependencies": [
+        145,
+        146,
+        148,
+        149,
+        150,
+        151,
+        234,
+        277,
+        367
+      ]
+    },
+    {
+      "name": "generic-array",
+      "version": "0.14.7",
+      "source": "crates.io",
+      "dependencies": [
+        436,
+        453,
+        466
+      ]
+    },
+    {
+      "name": "gethostname",
+      "version": "1.1.0",
+      "source": "crates.io",
+      "dependencies": [
+        333
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.2.17",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        221
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.3.4",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        221
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.4.2",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        221,
+        315
+      ]
+    },
+    {
+      "name": "gif",
+      "version": "0.14.1",
+      "source": "crates.io",
+      "dependencies": [
+        78,
+        456
+      ]
+    },
+    {
+      "name": "gix-error",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "dependencies": [
+        26
+      ]
+    },
+    {
+      "name": "gix-path",
+      "version": "0.14.0",
+      "source": "crates.io",
+      "dependencies": [
+        26,
+        159,
+        161,
+        164
+      ]
+    },
+    {
+      "name": "gix-trace",
+      "version": "0.3.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "gix-url",
+      "version": "0.40.0",
+      "source": "crates.io",
+      "dependencies": [
+        26,
+        159,
+        160,
+        163,
+        272
+      ]
+    },
+    {
+      "name": "gix-utils",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "dependencies": [
+        26,
+        30,
+        127,
+        157,
+        159,
+        288,
+        440
+      ]
+    },
+    {
+      "name": "gix-validate",
+      "version": "0.13.0",
+      "source": "crates.io",
+      "dependencies": [
+        26,
+        159
+      ]
+    },
+    {
+      "name": "glob",
+      "version": "0.3.3",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "globset",
+      "version": "0.4.18",
+      "source": "crates.io",
+      "dependencies": [
+        1,
+        26,
+        229,
+        324,
+        326
+      ]
+    },
+    {
+      "name": "gzip-header",
+      "version": "1.0.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        92
+      ]
+    },
+    {
+      "name": "h2",
+      "version": "0.4.19",
+      "source": "crates.io",
+      "dependencies": [
+        15,
+        30,
+        136,
+        146,
+        150,
+        178,
+        210,
+        367,
+        410,
+        416,
+        425
+      ]
+    },
+    {
+      "name": "half",
+      "version": "2.7.1",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        462
+      ]
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.12.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.15.5",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        2,
+        121,
+        137
+      ]
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.1",
+      "source": "crates.io",
+      "dependencies": [
+        2,
+        121,
+        138
+      ]
+    },
+    {
+      "name": "headers",
+      "version": "0.4.1",
+      "source": "crates.io",
+      "dependencies": [
+        21,
+        30,
+        174,
+        178,
+        182,
+        235,
+        358
+      ]
+    },
+    {
+      "name": "headers-core",
+      "version": "0.3.0",
+      "source": "crates.io",
+      "dependencies": [
+        178
+      ]
+    },
+    {
+      "name": "heck",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "hex",
+      "version": "0.4.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "home",
+      "version": "0.5.12",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "http",
+      "version": "1.4.0",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        216
+      ]
+    },
+    {
+      "name": "http-body",
+      "version": "1.0.1",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        178
+      ]
+    },
+    {
+      "name": "http-body-util",
+      "version": "0.1.3",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        146,
+        178,
+        179,
+        277
+      ]
+    },
+    {
+      "name": "httparse",
+      "version": "1.10.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "httpdate",
+      "version": "1.0.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "hyper",
+      "version": "1.11.1",
+      "source": "crates.io",
+      "dependencies": [
+        15,
+        30,
+        145,
+        146,
+        168,
+        178,
+        179,
+        181,
+        182,
+        216,
+        277,
+        368,
+        410,
+        454
+      ]
+    },
+    {
+      "name": "hyper-rustls",
+      "version": "0.27.7",
+      "source": "crates.io",
+      "dependencies": [
+        178,
+        183,
+        187,
+        334,
+        335,
+        336,
+        410,
+        413,
+        424,
+        455
+      ]
+    },
+    {
+      "name": "hyper-timeout",
+      "version": "0.5.2",
+      "source": "crates.io",
+      "dependencies": [
+        183,
+        187,
+        277,
+        410,
+        424
+      ]
+    },
+    {
+      "name": "hyper-tls",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        180,
+        183,
+        187,
+        242,
+        410,
+        412,
+        424
+      ]
+    },
+    {
+      "name": "hyper-util",
+      "version": "0.1.20",
+      "source": "crates.io",
+      "dependencies": [
+        21,
+        30,
+        145,
+        152,
+        178,
+        179,
+        183,
+        211,
+        221,
+        272,
+        277,
+        369,
+        410,
+        424,
+        425
+      ]
+    },
+    {
+      "name": "iana-time-zone",
+      "version": "0.1.65",
+      "source": "crates.io"
+    },
+    {
+      "name": "icu_calendar",
+      "version": "2.2.1",
+      "source": "crates.io",
+      "dependencies": [
+        31,
+        112,
+        190,
+        194,
+        195,
+        203,
+        407,
+        469
+      ]
+    },
+    {
+      "name": "icu_calendar_data",
+      "version": "2.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "icu_collections",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        112,
+        282,
+        448,
+        460,
+        464,
+        469
+      ]
+    },
+    {
+      "name": "icu_decimal",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        112,
+        133,
+        193,
+        194,
+        195,
+        199,
+        203,
+        459,
+        469
+      ]
+    },
+    {
+      "name": "icu_decimal_data",
+      "version": "2.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "icu_locale",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        191,
+        195,
+        196,
+        203,
+        282,
+        407,
+        469
+      ]
+    },
+    {
+      "name": "icu_locale_core",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        112,
+        226,
+        348,
+        407,
+        459,
+        469
+      ]
+    },
+    {
+      "name": "icu_locale_data",
+      "version": "2.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "icu_normalizer",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        191,
+        198,
+        201,
+        203,
+        368,
+        469
+      ]
+    },
+    {
+      "name": "icu_normalizer_data",
+      "version": "2.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "icu_plurals",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        133,
+        194,
+        200,
+        203,
+        469
+      ]
+    },
+    {
+      "name": "icu_plurals_data",
+      "version": "2.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "icu_properties",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        191,
+        195,
+        202,
+        203,
+        468,
+        469
+      ]
+    },
+    {
+      "name": "icu_properties_data",
+      "version": "2.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "icu_provider",
+      "version": "2.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        112,
+        195,
+        348,
+        370,
+        459,
+        460,
+        464,
+        468,
+        469
+      ]
+    },
+    {
+      "name": "ident_case",
+      "version": "1.0.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "idna",
+      "version": "1.1.0",
+      "source": "crates.io",
+      "dependencies": [
+        206,
+        368,
+        448
+      ]
+    },
+    {
+      "name": "idna_adapter",
+      "version": "1.2.1",
+      "source": "crates.io",
+      "dependencies": [
+        197,
+        201
+      ]
+    },
+    {
+      "name": "image",
+      "version": "0.25.9",
+      "source": "crates.io",
+      "dependencies": [
+        27,
+        29,
+        78,
+        158,
+        208,
+        240,
+        250,
+        279,
+        402,
+        478,
+        480
+      ]
+    },
+    {
+      "name": "image-webp",
+      "version": "0.2.4",
+      "source": "crates.io",
+      "dependencies": [
+        29,
+        306
+      ]
+    },
+    {
+      "name": "indexmap",
+      "version": "1.9.3",
+      "source": "crates.io",
+      "dependencies": [
+        16,
+        170,
+        348
+      ]
+    },
+    {
+      "name": "indexmap",
+      "version": "2.14.0",
+      "source": "crates.io",
+      "dependencies": [
+        121,
+        172,
+        349
+      ]
+    },
+    {
+      "name": "ipnet",
+      "version": "2.11.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "iri-string",
+      "version": "0.7.10",
+      "source": "crates.io",
+      "dependencies": [
+        234,
+        348
+      ]
+    },
+    {
+      "name": "is_terminal_polyfill",
+      "version": "1.70.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "itertools",
+      "version": "0.13.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        117
+      ]
+    },
+    {
+      "name": "itertools",
+      "version": "0.14.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        117
+      ]
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.17",
+      "source": "crates.io"
+    },
+    {
+      "name": "ixdtf",
+      "version": "0.6.4",
+      "source": "crates.io"
+    },
+    {
+      "name": "jobserver",
+      "version": "0.1.34",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        221
+      ]
+    },
+    {
+      "name": "landlock",
+      "version": "0.4.4",
+      "source": "crates.io",
+      "dependencies": [
+        119,
+        221,
+        398
+      ]
+    },
+    {
+      "name": "lazy_static",
+      "version": "1.5.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "libc",
+      "version": "0.2.186",
+      "source": "crates.io"
+    },
+    {
+      "name": "libloading",
+      "version": "0.8.9",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        35
+      ]
+    },
+    {
+      "name": "libm",
+      "version": "0.2.16",
+      "source": "crates.io"
+    },
+    {
+      "name": "linux-raw-sys",
+      "version": "0.12.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "linux-raw-sys",
+      "version": "0.4.15",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "litemap",
+      "version": "0.8.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "litrs",
+      "version": "1.0.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "lock_api",
+      "version": "0.4.14",
+      "source": "crates.io",
+      "dependencies": [
+        345
+      ]
+    },
+    {
+      "name": "log",
+      "version": "0.4.34",
+      "source": "crates.io"
+    },
+    {
+      "name": "lru",
+      "version": "0.18.2",
+      "source": "crates.io",
+      "dependencies": [
+        172
+      ]
+    },
+    {
+      "name": "lru-slab",
+      "version": "0.1.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "matchers",
+      "version": "0.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        324
+      ]
+    },
+    {
+      "name": "matchit",
+      "version": "0.8.4",
+      "source": "crates.io"
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "mime",
+      "version": "0.3.17",
+      "source": "crates.io"
+    },
+    {
+      "name": "mime_guess",
+      "version": "2.0.5",
+      "source": "crates.io",
+      "dependencies": [
+        235,
+        438
+      ]
+    },
+    {
+      "name": "minimal-lexical",
+      "version": "0.2.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "miniz_oxide",
+      "version": "0.8.9",
+      "source": "crates.io",
+      "dependencies": [
+        0,
+        365
+      ]
+    },
+    {
+      "name": "mio",
+      "version": "1.2.4",
+      "source": "crates.io",
+      "dependencies": [
+        221,
+        229
+      ]
+    },
+    {
+      "name": "moxcms",
+      "version": "0.7.11",
+      "source": "crates.io",
+      "dependencies": [
+        250,
+        305
+      ]
+    },
+    {
+      "name": "multimap",
+      "version": "0.10.1",
+      "source": "crates.io",
+      "dependencies": [
+        348
+      ]
+    },
+    {
+      "name": "native-tls",
+      "version": "0.2.14",
+      "source": "crates.io",
+      "dependencies": [
+        229,
+        253,
+        255,
+        258
+      ]
+    },
+    {
+      "name": "new_debug_unreachable",
+      "version": "1.0.6",
+      "source": "crates.io"
+    },
+    {
+      "name": "nix",
+      "version": "0.28.0",
+      "source": "crates.io",
+      "dependencies": [
+        23,
+        35,
+        36,
+        221
+      ]
+    },
+    {
+      "name": "nix",
+      "version": "0.30.1",
+      "source": "crates.io",
+      "dependencies": [
+        23,
+        35,
+        37,
+        221
+      ]
+    },
+    {
+      "name": "nom",
+      "version": "7.1.3",
+      "source": "crates.io",
+      "dependencies": [
+        234,
+        237
+      ]
+    },
+    {
+      "name": "nu-ansi-term",
+      "version": "0.50.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "num-complex",
+      "version": "0.4.6",
+      "source": "crates.io",
+      "dependencies": [
+        250
+      ]
+    },
+    {
+      "name": "num-conv",
+      "version": "0.2.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "num-traits",
+      "version": "0.2.19",
+      "source": "crates.io",
+      "dependencies": [
+        16
+      ]
+    },
+    {
+      "name": "num_threads",
+      "version": "0.1.7",
+      "source": "crates.io"
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "source": "crates.io",
+      "dependencies": [
+        93,
+        280
+      ]
+    },
+    {
+      "name": "openssl",
+      "version": "0.10.82",
+      "source": "crates.io",
+      "dependencies": [
+        23,
+        35,
+        139,
+        221,
+        254,
+        258
+      ]
+    },
+    {
+      "name": "openssl-macros",
+      "version": "0.1.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "openssl-probe",
+      "version": "0.1.6",
+      "source": "crates.io"
+    },
+    {
+      "name": "openssl-probe",
+      "version": "0.2.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "openssl-src",
+      "version": "300.6.1+3.6.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        33
+      ]
+    },
+    {
+      "name": "openssl-sys",
+      "version": "0.9.118",
+      "source": "crates.io",
+      "dependencies": [
+        33,
+        221,
+        257,
+        278,
+        452
+      ]
+    },
+    {
+      "name": "opentelemetry",
+      "version": "0.31.0",
+      "source": "crates.io",
+      "dependencies": [
+        146,
+        150,
+        277,
+        398,
+        425
+      ]
+    },
+    {
+      "name": "opentelemetry-appender-tracing",
+      "version": "0.31.1",
+      "source": "crates.io",
+      "dependencies": [
+        259,
+        425,
+        427,
+        431
+      ]
+    },
+    {
+      "name": "opentelemetry-http",
+      "version": "0.31.0",
+      "source": "crates.io",
+      "dependencies": [
+        13,
+        30,
+        178,
+        259,
+        327
+      ]
+    },
+    {
+      "name": "opentelemetry-otlp",
+      "version": "0.31.0",
+      "source": "crates.io",
+      "dependencies": [
+        178,
+        259,
+        261,
+        263,
+        265,
+        290,
+        327,
+        352,
+        398,
+        410,
+        417,
+        425,
+        474
+      ]
+    },
+    {
+      "name": "opentelemetry-proto",
+      "version": "0.31.0",
+      "source": "crates.io",
+      "dependencies": [
+        21,
+        83,
+        259,
+        265,
+        290,
+        348,
+        352,
+        417,
+        419
+      ]
+    },
+    {
+      "name": "opentelemetry-semantic-conventions",
+      "version": "0.31.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "opentelemetry_sdk",
+      "version": "0.31.0",
+      "source": "crates.io",
+      "dependencies": [
+        145,
+        147,
+        152,
+        259,
+        272,
+        313,
+        398,
+        410,
+        414
+      ]
+    },
+    {
+      "name": "option-ext",
+      "version": "0.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "os_info",
+      "version": "3.14.0",
+      "source": "crates.io",
+      "dependencies": [
+        229,
+        245,
+        348
+      ]
+    },
+    {
+      "name": "parking",
+      "version": "2.2.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "parking_lot",
+      "version": "0.12.5",
+      "source": "crates.io",
+      "dependencies": [
+        228,
+        270
+      ]
+    },
+    {
+      "name": "parking_lot_core",
+      "version": "0.9.12",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        221,
+        368
+      ]
+    },
+    {
+      "name": "paste",
+      "version": "1.0.15",
+      "source": "crates.io"
+    },
+    {
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "petgraph",
+      "version": "0.8.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        134,
+        171,
+        210
+      ]
+    },
+    {
+      "name": "phf_shared",
+      "version": "0.14.0",
+      "source": "crates.io",
+      "dependencies": [
+        366
+      ]
+    },
+    {
+      "name": "pin-project",
+      "version": "1.1.10",
+      "source": "crates.io",
+      "dependencies": [
+        276
+      ]
+    },
+    {
+      "name": "pin-project-internal",
+      "version": "1.1.10",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.16",
+      "source": "crates.io"
+    },
+    {
+      "name": "pkg-config",
+      "version": "0.3.32",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "png",
+      "version": "0.18.1",
+      "source": "crates.io",
+      "dependencies": [
+        23,
+        92,
+        130,
+        135,
+        238
+      ]
+    },
+    {
+      "name": "portable-atomic",
+      "version": "1.13.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "portable-pty",
+      "version": "0.9.0",
+      "source": "crates.io",
+      "dependencies": [
+        7,
+        114,
+        131,
+        221,
+        229,
+        244,
+        357,
+        362
+      ]
+    },
+    {
+      "name": "potential_utf",
+      "version": "0.1.4",
+      "source": "crates.io",
+      "dependencies": [
+        349,
+        459,
+        469
+      ]
+    },
+    {
+      "name": "powerfmt",
+      "version": "0.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "ppv-lite86",
+      "version": "0.2.21",
+      "source": "crates.io",
+      "dependencies": [
+        462
+      ]
+    },
+    {
+      "name": "precomputed-hash",
+      "version": "0.1.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "prettyplease",
+      "version": "0.2.37",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        387
+      ]
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.106",
+      "source": "crates.io",
+      "dependencies": [
+        439
+      ]
+    },
+    {
+      "name": "prodash",
+      "version": "31.0.1",
+      "source": "crates.io",
+      "dependencies": [
+        269
+      ]
+    },
+    {
+      "name": "proptest",
+      "version": "1.9.0",
+      "source": "crates.io",
+      "dependencies": [
+        23,
+        250,
+        313,
+        314,
+        319,
+        326,
+        437
+      ]
+    },
+    {
+      "name": "prost",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        292
+      ]
+    },
+    {
+      "name": "prost-build",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        175,
+        215,
+        229,
+        241,
+        273,
+        286,
+        290,
+        293,
+        323,
+        387,
+        392
+      ]
+    },
+    {
+      "name": "prost-derive",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        7,
+        215,
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "prost-types",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        290
+      ]
+    },
+    {
+      "name": "protoc-bin-vendored",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        295,
+        296,
+        297,
+        298,
+        299,
+        300,
+        301,
+        302
+      ]
+    },
+    {
+      "name": "protoc-bin-vendored-linux-aarch_64",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "protoc-bin-vendored-linux-ppcle_64",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "protoc-bin-vendored-linux-s390_64",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "protoc-bin-vendored-linux-x86_32",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "protoc-bin-vendored-linux-x86_64",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "protoc-bin-vendored-macos-aarch_64",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "protoc-bin-vendored-macos-x86_64",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "protoc-bin-vendored-win32",
+      "version": "3.2.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "psl-types",
+      "version": "2.0.11",
+      "source": "crates.io"
+    },
+    {
+      "name": "publicsuffix",
+      "version": "2.3.0",
+      "source": "crates.io",
+      "dependencies": [
+        205,
+        303
+      ]
+    },
+    {
+      "name": "pxfm",
+      "version": "0.1.27",
+      "source": "crates.io",
+      "dependencies": [
+        250
+      ]
+    },
+    {
+      "name": "quick-error",
+      "version": "2.0.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "quick-xml",
+      "version": "0.41.0",
+      "source": "crates.io",
+      "dependencies": [
+        234,
+        348
+      ]
+    },
+    {
+      "name": "quinn",
+      "version": "0.11.9",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        37,
+        148,
+        277,
+        309,
+        310,
+        330,
+        334,
+        369,
+        398,
+        410,
+        425
+      ]
+    },
+    {
+      "name": "quinn-proto",
+      "version": "0.11.19",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        231,
+        312,
+        318,
+        329,
+        330,
+        334,
+        367,
+        398,
+        408,
+        425
+      ]
+    },
+    {
+      "name": "quinn-udp",
+      "version": "0.5.16",
+      "source": "crates.io",
+      "dependencies": [
+        37,
+        221,
+        369,
+        425
+      ]
+    },
+    {
+      "name": "quote",
+      "version": "1.0.45",
+      "source": "crates.io",
+      "dependencies": [
+        287
+      ]
+    },
+    {
+      "name": "rand",
+      "version": "0.10.1",
+      "source": "crates.io",
+      "dependencies": [
+        38,
+        157,
+        315
+      ]
+    },
+    {
+      "name": "rand",
+      "version": "0.9.3",
+      "source": "crates.io",
+      "dependencies": [
+        314,
+        317
+      ]
+    },
+    {
+      "name": "rand_chacha",
+      "version": "0.9.0",
+      "source": "crates.io",
+      "dependencies": [
+        284,
+        317
+      ]
+    },
+    {
+      "name": "rand_core",
+      "version": "0.10.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "rand_core",
+      "version": "0.6.4",
+      "source": "crates.io",
+      "dependencies": [
+        155
+      ]
+    },
+    {
+      "name": "rand_core",
+      "version": "0.9.5",
+      "source": "crates.io",
+      "dependencies": [
+        156
+      ]
+    },
+    {
+      "name": "rand_pcg",
+      "version": "0.10.2",
+      "source": "crates.io",
+      "dependencies": [
+        315
+      ]
+    },
+    {
+      "name": "rand_xorshift",
+      "version": "0.4.0",
+      "source": "crates.io",
+      "dependencies": [
+        317
+      ]
+    },
+    {
+      "name": "rayon-core",
+      "version": "1.13.0",
+      "source": "crates.io",
+      "dependencies": [
+        94,
+        96
+      ]
+    },
+    {
+      "name": "ref-cast",
+      "version": "1.0.25",
+      "source": "crates.io",
+      "dependencies": [
+        322
+      ]
+    },
+    {
+      "name": "ref-cast-impl",
+      "version": "1.0.25",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "regex",
+      "version": "1.12.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        1,
+        234,
+        324,
+        326
+      ]
+    },
+    {
+      "name": "regex-automata",
+      "version": "0.4.13",
+      "source": "crates.io",
+      "dependencies": [
+        1,
+        234,
+        326
+      ]
+    },
+    {
+      "name": "regex-lite",
+      "version": "0.1.8",
+      "source": "crates.io"
+    },
+    {
+      "name": "regex-syntax",
+      "version": "0.8.8",
+      "source": "crates.io"
+    },
+    {
+      "name": "reqwest",
+      "version": "0.12.28",
+      "source": "crates.io",
+      "dependencies": [
+        21,
+        30,
+        87,
+        88,
+        118,
+        145,
+        146,
+        152,
+        168,
+        178,
+        179,
+        180,
+        183,
+        184,
+        186,
+        187,
+        229,
+        235,
+        242,
+        272,
+        277,
+        308,
+        334,
+        335,
+        336,
+        348,
+        352,
+        354,
+        389,
+        410,
+        412,
+        413,
+        416,
+        421,
+        422,
+        424,
+        445,
+        455
+      ]
+    },
+    {
+      "name": "resb",
+      "version": "0.1.2",
+      "source": "crates.io",
+      "dependencies": [
+        282,
+        349
+      ]
+    },
+    {
+      "name": "ring",
+      "version": "0.17.14",
+      "source": "crates.io",
+      "dependencies": [
+        33,
+        35,
+        155,
+        444
+      ]
+    },
+    {
+      "name": "rustc-hash",
+      "version": "2.1.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "rustc_version",
+      "version": "0.4.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        347
+      ]
+    },
+    {
+      "name": "rustix",
+      "version": "0.38.44",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        23,
+        122,
+        221,
+        225
+      ]
+    },
+    {
+      "name": "rustix",
+      "version": "1.1.4",
+      "source": "crates.io",
+      "dependencies": [
+        23,
+        122,
+        221,
+        224
+      ]
+    },
+    {
+      "name": "rustls",
+      "version": "0.23.46",
+      "source": "crates.io",
+      "dependencies": [
+        17,
+        229,
+        252,
+        329,
+        336,
+        337,
+        377,
+        466
+      ]
+    },
+    {
+      "name": "rustls-native-certs",
+      "version": "0.8.3",
+      "source": "crates.io",
+      "dependencies": [
+        256,
+        336
+      ]
+    },
+    {
+      "name": "rustls-pki-types",
+      "version": "1.14.0",
+      "source": "crates.io",
+      "dependencies": [
+        466
+      ]
+    },
+    {
+      "name": "rustls-webpki",
+      "version": "0.103.16",
+      "source": "crates.io",
+      "dependencies": [
+        17,
+        329,
+        336,
+        444
+      ]
+    },
+    {
+      "name": "rustversion",
+      "version": "1.0.22",
+      "source": "crates.io"
+    },
+    {
+      "name": "ryu",
+      "version": "1.0.22",
+      "source": "crates.io"
+    },
+    {
+      "name": "schemars",
+      "version": "0.8.22",
+      "source": "crates.io",
+      "dependencies": [
+        116,
+        343,
+        348,
+        352
+      ]
+    },
+    {
+      "name": "schemars",
+      "version": "0.9.0",
+      "source": "crates.io",
+      "dependencies": [
+        116,
+        321,
+        348,
+        352
+      ]
+    },
+    {
+      "name": "schemars",
+      "version": "1.2.1",
+      "source": "crates.io",
+      "dependencies": [
+        40,
+        116,
+        321,
+        344,
+        348,
+        352
+      ]
+    },
+    {
+      "name": "schemars_derive",
+      "version": "0.8.22",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        351,
+        387
+      ]
+    },
+    {
+      "name": "schemars_derive",
+      "version": "1.2.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        351,
+        387
+      ]
+    },
+    {
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "seccompiler",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "dependencies": [
+        221
+      ]
+    },
+    {
+      "name": "semver",
+      "version": "1.0.27",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        349
+      ]
+    },
+    {
+      "name": "serde",
+      "version": "1.0.228",
+      "source": "crates.io",
+      "dependencies": [
+        349,
+        350
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.228",
+      "source": "crates.io"
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.228",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "serde_derive_internals",
+      "version": "0.29.1",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.157",
+      "source": "crates.io",
+      "dependencies": [
+        138,
+        210,
+        216,
+        234,
+        349,
+        472
+      ]
+    },
+    {
+      "name": "serde_path_to_error",
+      "version": "0.1.20",
+      "source": "crates.io",
+      "dependencies": [
+        216,
+        349
+      ]
+    },
+    {
+      "name": "serde_urlencoded",
+      "version": "0.7.1",
+      "source": "crates.io",
+      "dependencies": [
+        141,
+        216,
+        339,
+        348
+      ]
+    },
+    {
+      "name": "serde_with",
+      "version": "3.17.0",
+      "source": "crates.io",
+      "dependencies": [
+        21,
+        40,
+        176,
+        209,
+        210,
+        341,
+        342,
+        349,
+        352,
+        356,
+        403
+      ]
+    },
+    {
+      "name": "serde_with_macros",
+      "version": "3.17.0",
+      "source": "crates.io",
+      "dependencies": [
+        98,
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "serial2",
+      "version": "0.2.33",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        221
+      ]
+    },
+    {
+      "name": "sha1",
+      "version": "0.10.6",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        90,
+        106
+      ]
+    },
+    {
+      "name": "sha1_smol",
+      "version": "1.0.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "sha2",
+      "version": "0.10.9",
+      "source": "crates.io",
+      "dependencies": [
+        35,
+        90,
+        106
+      ]
+    },
+    {
+      "name": "sharded-slab",
+      "version": "0.1.7",
+      "source": "crates.io",
+      "dependencies": [
+        220
+      ]
+    },
+    {
+      "name": "shell-words",
+      "version": "1.1.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "shlex",
+      "version": "1.3.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "signal-hook-registry",
+      "version": "1.4.8",
+      "source": "crates.io",
+      "dependencies": [
+        122,
+        221
+      ]
+    },
+    {
+      "name": "simd-adler32",
+      "version": "0.3.8",
+      "source": "crates.io"
+    },
+    {
+      "name": "siphasher",
+      "version": "1.0.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "slab",
+      "version": "0.4.12",
+      "source": "crates.io"
+    },
+    {
+      "name": "smallvec",
+      "version": "1.15.1",
+      "source": "crates.io",
+      "dependencies": [
+        348
+      ]
+    },
+    {
+      "name": "socket2",
+      "version": "0.6.3",
+      "source": "crates.io",
+      "dependencies": [
+        221
+      ]
+    },
+    {
+      "name": "stable_deref_trait",
+      "version": "1.2.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "strck",
+      "version": "1.0.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        439
+      ]
+    },
+    {
+      "name": "string_cache",
+      "version": "0.11.0",
+      "source": "crates.io",
+      "dependencies": [
+        243,
+        269,
+        274,
+        285,
+        348
+      ]
+    },
+    {
+      "name": "strsim",
+      "version": "0.11.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "strum",
+      "version": "0.27.2",
+      "source": "crates.io",
+      "dependencies": [
+        375
+      ]
+    },
+    {
+      "name": "strum_macros",
+      "version": "0.27.2",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        175,
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "strum_macros",
+      "version": "0.28.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        175,
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "subtle",
+      "version": "2.6.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "symphonia",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        220,
+        379,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386
+      ]
+    },
+    {
+      "name": "symphonia-bundle-mp3",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        220,
+        229,
+        381
+      ]
+    },
+    {
+      "name": "symphonia-common",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        229,
+        381,
+        386
+      ]
+    },
+    {
+      "name": "symphonia-core",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        23,
+        27,
+        220,
+        229,
+        248,
+        368
+      ]
+    },
+    {
+      "name": "symphonia-format-isomp4",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        229,
+        380,
+        381,
+        386
+      ]
+    },
+    {
+      "name": "symphonia-format-mkv",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        220,
+        229,
+        380,
+        381
+      ]
+    },
+    {
+      "name": "symphonia-format-ogg",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        229,
+        380,
+        381,
+        386
+      ]
+    },
+    {
+      "name": "symphonia-format-riff",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        126,
+        229,
+        381,
+        386
+      ]
+    },
+    {
+      "name": "symphonia-metadata",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        220,
+        229,
+        325,
+        368,
+        381
+      ]
+    },
+    {
+      "name": "syn",
+      "version": "2.0.117",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        439
+      ]
+    },
+    {
+      "name": "syn",
+      "version": "3.0.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        439
+      ]
+    },
+    {
+      "name": "sync_wrapper",
+      "version": "1.0.2",
+      "source": "crates.io",
+      "dependencies": [
+        146
+      ]
+    },
+    {
+      "name": "synstructure",
+      "version": "0.13.2",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "sys-locale",
+      "version": "0.3.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "tempfile",
+      "version": "3.27.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        127,
+        157,
+        252,
+        333
+      ]
+    },
+    {
+      "name": "temporal_capi",
+      "version": "0.2.3",
+      "source": "crates.io",
+      "dependencies": [
+        107,
+        108,
+        189,
+        195,
+        250,
+        394,
+        406,
+        459,
+        473
+      ]
+    },
+    {
+      "name": "temporal_rs",
+      "version": "0.2.3",
+      "source": "crates.io",
+      "dependencies": [
+        31,
+        89,
+        189,
+        195,
+        217,
+        250,
+        406,
+        407,
+        459
+      ]
+    },
+    {
+      "name": "termcolor",
+      "version": "1.4.1",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "terminal_size",
+      "version": "0.4.3",
+      "source": "crates.io",
+      "dependencies": [
+        333
+      ]
+    },
+    {
+      "name": "thiserror",
+      "version": "1.0.69",
+      "source": "crates.io",
+      "dependencies": [
+        399
+      ]
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.18",
+      "source": "crates.io",
+      "dependencies": [
+        400
+      ]
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "1.0.69",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.18",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "thread_local",
+      "version": "1.1.9",
+      "source": "crates.io",
+      "dependencies": [
+        35
+      ]
+    },
+    {
+      "name": "tiff",
+      "version": "0.10.3",
+      "source": "crates.io",
+      "dependencies": [
+        128,
+        135,
+        169,
+        306,
+        456,
+        479
+      ]
+    },
+    {
+      "name": "time",
+      "version": "0.3.55",
+      "source": "crates.io",
+      "dependencies": [
+        103,
+        221,
+        249,
+        251,
+        283,
+        349,
+        404,
+        405
+      ]
+    },
+    {
+      "name": "time-core",
+      "version": "0.1.9",
+      "source": "crates.io"
+    },
+    {
+      "name": "time-macros",
+      "version": "0.2.32",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        249,
+        404
+      ]
+    },
+    {
+      "name": "timezone_provider",
+      "version": "0.2.3",
+      "source": "crates.io",
+      "dependencies": [
+        407,
+        468,
+        469,
+        473
+      ]
+    },
+    {
+      "name": "tinystr",
+      "version": "0.8.3",
+      "source": "crates.io",
+      "dependencies": [
+        112,
+        349,
+        469
+      ]
+    },
+    {
+      "name": "tinyvec",
+      "version": "1.10.0",
+      "source": "crates.io",
+      "dependencies": [
+        409
+      ]
+    },
+    {
+      "name": "tinyvec_macros",
+      "version": "0.1.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "tokio",
+      "version": "1.52.3",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        221,
+        239,
+        269,
+        277,
+        364,
+        369,
+        411
+      ]
+    },
+    {
+      "name": "tokio-macros",
+      "version": "2.7.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "tokio-native-tls",
+      "version": "0.3.1",
+      "source": "crates.io",
+      "dependencies": [
+        242,
+        410
+      ]
+    },
+    {
+      "name": "tokio-rustls",
+      "version": "0.26.4",
+      "source": "crates.io",
+      "dependencies": [
+        334,
+        410
+      ]
+    },
+    {
+      "name": "tokio-stream",
+      "version": "0.1.18",
+      "source": "crates.io",
+      "dependencies": [
+        146,
+        277,
+        410,
+        416
+      ]
+    },
+    {
+      "name": "tokio-tungstenite",
+      "version": "0.28.0",
+      "source": "git",
+      "dependencies": [
+        152,
+        229,
+        334,
+        335,
+        336,
+        410,
+        413,
+        435
+      ]
+    },
+    {
+      "name": "tokio-util",
+      "version": "0.7.18",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        146,
+        148,
+        150,
+        152,
+        277,
+        367,
+        410
+      ]
+    },
+    {
+      "name": "tonic",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "dependencies": [
+        13,
+        19,
+        21,
+        30,
+        168,
+        178,
+        179,
+        180,
+        183,
+        185,
+        187,
+        272,
+        275,
+        335,
+        369,
+        389,
+        410,
+        413,
+        414,
+        421,
+        423,
+        424,
+        425,
+        474
+      ]
+    },
+    {
+      "name": "tonic-build",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        286,
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "tonic-prost",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "dependencies": [
+        30,
+        290,
+        417
+      ]
+    },
+    {
+      "name": "tonic-prost-build",
+      "version": "0.14.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        286,
+        287,
+        291,
+        293,
+        311,
+        387,
+        392,
+        418
+      ]
+    },
+    {
+      "name": "tower",
+      "version": "0.5.3",
+      "source": "crates.io",
+      "dependencies": [
+        146,
+        152,
+        210,
+        277,
+        367,
+        389,
+        410,
+        416,
+        423,
+        424,
+        425
+      ]
+    },
+    {
+      "name": "tower-http",
+      "version": "0.6.8",
+      "source": "crates.io",
+      "dependencies": [
+        12,
+        23,
+        30,
+        146,
+        152,
+        178,
+        179,
+        180,
+        212,
+        277,
+        410,
+        416,
+        421,
+        423,
+        424
+      ]
+    },
+    {
+      "name": "tower-layer",
+      "version": "0.3.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "tower-service",
+      "version": "0.3.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "source": "crates.io",
+      "dependencies": [
+        229,
+        277,
+        426,
+        427
+      ]
+    },
+    {
+      "name": "tracing-attributes",
+      "version": "0.1.31",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "source": "crates.io",
+      "dependencies": [
+        252
+      ]
+    },
+    {
+      "name": "tracing-log",
+      "version": "0.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        229,
+        252,
+        427
+      ]
+    },
+    {
+      "name": "tracing-opentelemetry",
+      "version": "0.32.1",
+      "source": "crates.io",
+      "dependencies": [
+        259,
+        368,
+        425,
+        427,
+        428,
+        431
+      ]
+    },
+    {
+      "name": "tracing-serde",
+      "version": "0.2.0",
+      "source": "crates.io",
+      "dependencies": [
+        348,
+        427
+      ]
+    },
+    {
+      "name": "tracing-subscriber",
+      "version": "0.3.22",
+      "source": "crates.io",
+      "dependencies": [
+        232,
+        247,
+        252,
+        324,
+        348,
+        352,
+        361,
+        368,
+        401,
+        425,
+        427,
+        428,
+        430
+      ]
+    },
+    {
+      "name": "try-lock",
+      "version": "0.2.5",
+      "source": "crates.io"
+    },
+    {
+      "name": "ts-rs",
+      "version": "11.1.0",
+      "source": "crates.io",
+      "dependencies": [
+        352,
+        398,
+        434,
+        450
+      ]
+    },
+    {
+      "name": "ts-rs-macros",
+      "version": "11.1.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387,
+        395
+      ]
+    },
+    {
+      "name": "tungstenite",
+      "version": "0.27.0",
+      "source": "git",
+      "dependencies": [
+        30,
+        101,
+        135,
+        173,
+        178,
+        181,
+        229,
+        313,
+        334,
+        336,
+        358,
+        398,
+        447
+      ]
+    },
+    {
+      "name": "typenum",
+      "version": "1.20.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "unarray",
+      "version": "0.1.4",
+      "source": "crates.io"
+    },
+    {
+      "name": "unicase",
+      "version": "2.9.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.22",
+      "source": "crates.io"
+    },
+    {
+      "name": "unicode-normalization",
+      "version": "0.1.25",
+      "source": "crates.io",
+      "dependencies": [
+        408
+      ]
+    },
+    {
+      "name": "unicode-segmentation",
+      "version": "1.12.0",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "unicode-xid",
+      "version": "0.2.6",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "untrusted",
+      "version": "0.7.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "untrusted",
+      "version": "0.9.0",
+      "source": "crates.io"
+    },
+    {
+      "name": "url",
+      "version": "2.5.9",
+      "source": "crates.io",
+      "dependencies": [
+        141,
+        205,
+        272,
+        348,
+        350
+      ]
+    },
+    {
+      "name": "urlencoding",
+      "version": "2.1.3",
+      "source": "crates.io"
+    },
+    {
+      "name": "utf-8",
+      "version": "0.7.6",
+      "source": "crates.io"
+    },
+    {
+      "name": "utf8_iter",
+      "version": "1.0.4",
+      "source": "crates.io"
+    },
+    {
+      "name": "utf8parse",
+      "version": "0.2.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "uuid",
+      "version": "1.20.0",
+      "source": "crates.io",
+      "dependencies": [
+        14,
+        156,
+        349,
+        359
+      ]
+    },
+    {
+      "name": "v8",
+      "version": "152.2.0",
+      "source": "local",
+      "dependencies": [
+        22,
+        23,
+        143,
+        167,
+        177,
+        238,
+        271,
+        393,
+        457
+      ]
+    },
+    {
+      "name": "vcpkg",
+      "version": "0.2.15",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "version_check",
+      "version": "0.9.5",
+      "source": "crates.io",
+      "kind": "build"
+    },
+    {
+      "name": "want",
+      "version": "0.3.1",
+      "source": "crates.io",
+      "dependencies": [
+        432
+      ]
+    },
+    {
+      "name": "webpki-roots",
+      "version": "1.0.10",
+      "source": "crates.io",
+      "dependencies": [
+        336
+      ]
+    },
+    {
+      "name": "weezl",
+      "version": "0.1.12",
+      "source": "crates.io"
+    },
+    {
+      "name": "which",
+      "version": "6.0.3",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        117,
+        177,
+        332
+      ]
+    },
+    {
+      "name": "wildmatch",
+      "version": "2.6.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "writeable",
+      "version": "0.6.2",
+      "source": "crates.io"
+    },
+    {
+      "name": "yoke",
+      "version": "0.8.2",
+      "source": "crates.io",
+      "dependencies": [
+        370,
+        461,
+        464
+      ]
+    },
+    {
+      "name": "yoke-derive",
+      "version": "0.8.2",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387,
+        390
+      ]
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.37",
+      "source": "crates.io",
+      "dependencies": [
+        463
+      ]
+    },
+    {
+      "name": "zerocopy-derive",
+      "version": "0.8.37",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "zerofrom",
+      "version": "0.1.6",
+      "source": "crates.io",
+      "dependencies": [
+        465
+      ]
+    },
+    {
+      "name": "zerofrom-derive",
+      "version": "0.1.6",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387,
+        390
+      ]
+    },
+    {
+      "name": "zeroize",
+      "version": "1.9.2",
+      "source": "crates.io",
+      "dependencies": [
+        348,
+        467
+      ]
+    },
+    {
+      "name": "zeroize_derive",
+      "version": "1.5.0",
+      "source": "crates.io",
+      "kind": "build",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "zerotrie",
+      "version": "0.2.4",
+      "source": "crates.io",
+      "dependencies": [
+        112,
+        460,
+        464,
+        469
+      ]
+    },
+    {
+      "name": "zerovec",
+      "version": "0.11.6",
+      "source": "crates.io",
+      "dependencies": [
+        348,
+        460,
+        464,
+        470
+      ]
+    },
+    {
+      "name": "zerovec-derive",
+      "version": "0.11.3",
+      "source": "crates.io",
+      "dependencies": [
+        287,
+        311,
+        387
+      ]
+    },
+    {
+      "name": "zlib-rs",
+      "version": "0.5.5",
+      "source": "crates.io"
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.19",
+      "source": "crates.io"
+    },
+    {
+      "name": "zoneinfo64",
+      "version": "0.3.0",
+      "source": "crates.io",
+      "dependencies": [
+        31,
+        195,
+        282,
+        328,
+        348
+      ]
+    },
+    {
+      "name": "zstd",
+      "version": "0.13.3",
+      "source": "crates.io",
+      "dependencies": [
+        475
+      ]
+    },
+    {
+      "name": "zstd-safe",
+      "version": "7.2.4",
+      "source": "crates.io",
+      "dependencies": [
+        476
+      ]
+    },
+    {
+      "name": "zstd-sys",
+      "version": "2.2.0+zstd.1.6.0",
+      "source": "crates.io",
+      "dependencies": [
+        33,
+        278
+      ]
+    },
+    {
+      "name": "zune-core",
+      "version": "0.4.12",
+      "source": "crates.io"
+    },
+    {
+      "name": "zune-core",
+      "version": "0.5.1",
+      "source": "crates.io"
+    },
+    {
+      "name": "zune-jpeg",
+      "version": "0.4.21",
+      "source": "crates.io",
+      "dependencies": [
+        477
+      ]
+    },
+    {
+      "name": "zune-jpeg",
+      "version": "0.5.12",
+      "source": "crates.io",
+      "dependencies": [
+        478
+      ]
+    }
+  ],
+  "format": 1
+}

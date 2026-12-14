@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+exec bwrap --unshare-all --die-with-parent --ro-bind / / --dev /dev --proc /proc \
+    --tmpfs /home --tmpfs /tmp --tmpfs /run --ro-bind "$1" /run/probe.py \
+    --dir /home/scrap --dir /home/scrap/work --chdir /home/scrap/work \
+    --clearenv --setenv PATH /usr/bin:/bin --setenv HOME /home/scrap \
+    --setenv LANG C.UTF-8 --setenv USER scrap --setenv SHELL /bin/sh \
+    --setenv SCRAP_OFFLINE_TEST 1 -- python3 -I /run/probe.py

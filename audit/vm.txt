@@ -1,0 +1,19 @@
+6.18.66-1-g15
+(1/2) Upgrading scrap-codex (20261213-r3 -> 20261213-r4)
+(2/2) Upgrading scrap-session (20261213-r3 -> 20261213-r5)
+OK: 2327.8 MiB in 737 packages
+tool output failed to spawn code-mode host /usr/bin/codex-code-mode-host: host executable was not found
+PASS gpt-6.3-astra missing
+PASS gpt-6.2-sol probe
+(1/1) Installing codex-code-mode-host (0.177.3-r0)
+OK: 2379.9 MiB in 738 packages
+(1/1) Installing codex-code-mode-host (0.177.3-r0)
+OK: 2379.9 MiB in 738 packages
+离线命令测试通过。请退出并重新打开 Codex，选择原来的模型。
+/usr/bin/codex-code-mode-host is owned by codex-code-mode-host-0.177.3-r0
+PASS gpt-6.3-astra probe
+PASS gpt-6.3-astra launcher
+(1/1) Purging codex-code-mode-host (0.177.3-r0)
+OK: 2327.8 MiB in 737 packages
+Rollback OK
+GUEST TEST PASSED

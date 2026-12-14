@@ -1,0 +1,49 @@
+#!/bin/sh
+# SCRAP 0.3. The last @SIZE@ bytes are a tar containing this one signed APK, its index, public key and offline test.
+set -eu
+export PATH=/usr/bin:/bin LC_ALL=C
+umask 077
+name=codex-code-mode-host
+version=0.177.3-r0
+expected=a57c3ee66b943d32ed3ee3b4a844d826a56e06cc0b114dc71eb42ea37b514aad
+
+stop() { echo "$1" >&2; exit 1; }
+
+if ! command -v apk >/dev/null || ! apk info -q -e codex-cli=0.177.3-r3 ||
+   [ "$(sha256 -q /usr/bin/codex)" != d9d9ddb1e515ded200444492d13de1f8536d8d706b5d3664ff68aca2888d6de8 ]; then
+    stop '仅适用于 SCRAP 0.3 的 codex-cli 0.177.3-r3。未安装。'
+fi
+d=$(mktemp -d /tmp/scrap-codex.XXXXXXXX)
+trap 'rm -rf -- "$d"' EXIT
+trap 'exit 1' HUP INT TERM
+tail -c @SIZE@ "$0" > "$d/update.tar"
+[ "$(sha256 -q "$d/update.tar")" = @HASH@ ] || stop '补丁校验失败。请重新复制文件。'
+tar -xf "$d/update.tar" -C "$d"
+apk --keys-dir "$d/keys" --no-network verify "$d/repo/x86_64/Packages.adb" "$d/repo/x86_64/$name-$version.apk"
+if apk info -q -e "$name"; then
+    apk info -q -e "$name=$version" || stop '已安装其他版本。已保留原状。'
+    echo '辅助程序已安装，将重新检查。'
+else
+    [ ! -e "/usr/bin/$name" ] && [ ! -L "/usr/bin/$name" ] || stop '目标文件已存在。未覆盖。'
+    set -- apk --no-interactive --no-progress --no-network --no-cache --keys-dir "$d/keys" --repositories-file /dev/null --repository-config "v3 $d/repo" add "$name=$version"
+    plan=$("$@" --simulate)
+    printf '%s\n' "$plan"
+    printf '%s\n' "$plan" | grep -Fqx "(1/1) Installing $name ($version)" || stop '模拟结果不符。已停止，未改动系统。'
+    if [ "$(id -u)" = 0 ]; then
+        "$@"
+    else
+        echo '接下来由 doas 安装这一个包。请按提示输入本机登录密码。'
+        doas "$@"
+    fi
+fi
+apk info -q -e "$name=$version"
+[ "$(sha256 -q "/usr/bin/$name")" = "$expected" ] || stop '安装后的文件校验失败，请检查。'
+"/usr/bin/$name" --help >/dev/null
+if [ "$(id -u)" = 0 ]; then
+    echo '安装包已校验。请用普通用户再次运行本文件完成离线测试。'
+    exit 0
+fi
+echo '正在离线测试 Codex 执行命令，约需 5 到 10 秒。'
+sh "$d/check" "$d/probe.py" || stop '包已安装，但命令测试未通过。保留了安装结果，可以重新运行本文件复查。'
+echo '离线命令测试通过。请退出并重新打开 Codex，选择原来的模型。'
+exit 0
