@@ -1,0 +1,17 @@
+#!/bin/sh
+# Only read local kernel state. No external programs in this polling path.
+wifi='Wi-Fi'
+for state in /sys/class/net/wl*/operstate /sys/class/net/en*/operstate /sys/class/net/eth*/operstate; do
+    [ -r "$state" ] && read -r status <"$state" && [ "$status" = up ] || continue
+    case "$state" in */wl*) wifi='无线已连' ;; *) wifi='网线已连' ;; esac
+    break
+done
+power='交流电'
+for capacity in /sys/class/power_supply/BAT*/capacity; do
+    [ -r "$capacity" ] && read -r pct <"$capacity" || continue
+    power="电量 $pct%"
+    break
+done
+proxy='代理'
+[ ! -d /sys/class/net/Meta ] || proxy='TUN 开'
+printf 'wifi|string|%s\nproxy|string|%s\npower|string|%s\n\n' "$wifi" "$proxy" "$power"

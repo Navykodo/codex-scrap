@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../release"
+sha256sum -c SCRAP-G15-5511-v0.3-x86_64.iso.sha256
+(cd sources && sha256sum -c SHA256SUMS >/dev/null)
+find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >SHA256SUMS
+sha256sum -c --quiet SHA256SUMS
+wc -l SHA256SUMS

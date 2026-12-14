@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+if [ "$(id -u)" = 0 ] || [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    echo "Log in as a regular user on a local TTY first." >&2
+    exit 1
+fi
+export LANG=zh_CN.UTF-8
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=dwl MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland GDK_BACKEND=wayland SDL_VIDEODRIVER=wayland
+export XMODIFIERS=@im=fcitx
+# Prefer the display controller connected to the internal panel.
+for p in /sys/class/drm/card*-eDP-*/status; do
+    [ -r "$p" ] && [ "$(cat "$p")" = connected ] || continue
+    card=${p%/status}; card=${card##*/}; card=/dev/dri/${card%%-*}
+    if [ -e "$card" ]; then
+        WLR_DRM_DEVICES=$card
+        for n in /dev/dri/card*; do
+            [ "$n" != "$card" ] && [ -e "$n" ] && WLR_DRM_DEVICES=$WLR_DRM_DEVICES:$n
+        done
+        export WLR_DRM_DEVICES
+    fi
+    break
+done
+if [ "${1:-}" = --software ] || [ ! -e /dev/dri/renderD128 ]; then
+    export WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1
+fi
+exec dwl -s g15-session

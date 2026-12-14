@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../build/graphics"
+export PATH="$PWD/../bin:$PATH"
+exec ./cbuild -G -L -j 10 "$@"

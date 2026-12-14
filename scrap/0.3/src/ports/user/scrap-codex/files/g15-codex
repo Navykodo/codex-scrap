@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+name=$(cat "$HOME/.codex/g15-provider-env")
+printf '%s\n' "$name" | grep -Eq '^[A-Z_][A-Z0-9_]*$' || exit 1
+if ! printenv "$name" >/dev/null; then
+    [ -t 0 ] || exit 1
+    echo '当前服务商需要 API 密钥。输入只用于本次运行。'
+    printf 'API key (hidden): '
+    mode=$(stty -g)
+    trap 'stty "$mode"' EXIT
+    trap 'exit 1' INT TERM HUP
+    stty -echo
+    IFS= read -r value
+    stty "$mode"; trap - EXIT INT TERM HUP
+    echo
+    [ -n "$value" ] || exit 1
+    export "$name=$value"
+    unset value
+fi
+exec codex "$@"

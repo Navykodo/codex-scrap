@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../build"
+umask 077
+mkdir -p test
+img=$(mktemp test/check.XXXXXX)
+truncate -s 48M "$img"
+mkfs.fat -n SCRAPCHECK "$img"
+mcopy -i "$img" ../src/guest-check ::check
+if [ -f test/rebuild/scrap-session-20261213-r4.apk ]; then
+    mcopy -i "$img" test/rebuild/*.apk ::/
+fi
+mv "$img" test/check.img

@@ -1,0 +1,197 @@
+#!/bin/sh
+# Offline installer. Only starts from the temporary system, only writes after confirmation.
+set -eu
+export PATH=/usr/bin:/bin LC_ALL=C
+umask 022
+T=/mnt/g15
+P=/opt/g15
+die() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
+[ -f "$P/live" ] && [ -f "$P/world" ] && [ -d /sys/firmware/efi ] || die 'Use this command inside the UEFI live system.'
+[ -t 0 ] || die 'Use a local terminal.'
+if [ "$(id -u)" != 0 ]; then exec doas /opt/g15/g15-install; fi
+cd /
+exec 9>/run/g15-install.lock
+flock -n 9 || die 'An installer is already running.'
+[ "$(findmnt -no FSTYPE /)" = tmpfs ] || die 'Not running from RAM.'
+[ -d "$P/repo/x86_64" ] && grep -qx linux-g15 "$P/world" || die 'Incomplete media.'
+[ ! -L "$T" ] || die 'Unsafe mount point.'
+mkdir -p "$T"
+[ -z "$(ls -A "$T")" ] && ! mountpoint -q "$T" || die 'Mount point already in use.'
+mounted=0
+cleanup() {
+    if [ "$mounted" = 1 ]; then
+        sync
+        umount -R "$T" || echo 'Could not unmount /mnt/g15. Check findmnt before rebooting.' >&2
+    fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+ask() { printf '%s' "$1"; IFS= read -r answer || exit 1; [ -n "$answer" ] || die 'Cancelled.'; }
+valid() { printf '%s\n' "$1" | grep -Eq "$2" && [ -b "$1" ] && [ ! -L "$1" ] || die "Invalid NVMe device: $1"; }
+unused() {
+    [ "$(lsblk -dnro RO "$1")" = 0 ] || die "$1 is read-only."
+    [ -z "$(lsblk -nro MOUNTPOINTS "$1" | tr -d '[:space:]')" ] || die "$1 is in use."
+    [ -z "$(ls -A "/sys/class/block/${1##*/}/holders")" ] || die "$1 has active holders."
+}
+blank() {
+    unused "$disk"
+    [ "$(lsblk -nro TYPE "$disk")" = disk ] || die 'Partitions or mapped devices present. Nothing was formatted.'
+    marks=$(wipefs -n -O TYPE --noheadings "$disk") || die 'Cannot check disk signatures.'
+    [ -z "$marks" ] || die 'Existing signature found. Nothing was formatted.'
+    [ "$(lsblk -bdnro SIZE "$disk")" -ge 12884901888 ] || die 'Use a disk of at least 12 GiB.'
+}
+is_empty() {
+    for x in "$T"/* "$T"/.[!.]* "$T"/..?*; do
+        if [ -e "$x" ] || [ -L "$x" ]; then
+            [ "$x" = "$T/lost+found" ] && [ -d "$x" ] && [ ! -L "$x" ] && [ -z "$(ls -A "$x")" ] || die 'Root partition is not empty.'
+        fi
+    done
+}
+check_parts() {
+    unused "$root"; unused "$esp"
+    [ "$(lsblk -dnro PTTYPE "$disk")" = gpt ] || die 'Requires GPT.'
+    [ "$(lsblk -dnro PARTTYPE "$esp" | tr A-Z a-z)" = c12a7328-f81f-11d2-ba4b-00a0c93ec93b ] || die 'ESP must have the GPT EFI System type.'
+    [ "$(blkid -p -s TYPE -o value "$esp")" = vfat ] || die 'ESP must be FAT.'
+    [ "$(blkid -p -s TYPE -o value "$root")" = ext4 ] || die 'Root must be ext4.'
+    [ "$(lsblk -bdnro SIZE "$root")" -ge 10737418240 ] || die 'Root must be at least 10 GiB.'
+    mount -t ext4 -o ro,noload,nodev,nosuid,noexec "$root" "$T"
+    mounted=1
+    is_empty
+    umount "$T"; mounted=0
+    mount -t vfat -o ro,nodev,nosuid,noexec "$esp" "$T"
+    mounted=1
+    [ ! -e "$T/EFI/SCRAP" ] || die 'EFI/SCRAP already exists. Will not replace it.'
+    [ "$(df -Pk "$T" | awk 'END{print $4}')" -ge 8192 ] || die 'Need 8 MiB of free space on the ESP.'
+    umount "$T"; mounted=0
+}
+echo 'SCRAP 0.3 / G15 5511 / UEFI offline installer'
+echo 'No automatic resizing, deletion of existing partitions, or encryption.'
+echo 'Keep a backup. Press Enter at an empty prompt to cancel.'
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS,MODEL
+echo
+echo '  1   Blank NVMe only. Create a new GPT, 1 GiB ESP and ext4 root.'
+echo '  2   Existing GPT. Use an empty ext4 partition and a FAT ESP on the same NVMe.'
+ask 'Mode [Enter cancels]: '
+mode=$answer
+case "$mode" in
+    1)
+        ask 'Blank NVMe disk, e.g. /dev/nvme0n1: '
+        disk=$answer; valid "$disk" '^/dev/nvme[0-9]+n[0-9]+$'
+        blank
+        esp=${disk}p1; root=${disk}p2
+        ;;
+    2)
+        ask 'Empty ext4 root, e.g. /dev/nvme0n1p4: '
+        root=$answer; valid "$root" '^/dev/nvme[0-9]+n[0-9]+p[0-9]+$'
+        ask 'FAT EFI System Partition, e.g. /dev/nvme0n1p1: '
+        esp=$answer; valid "$esp" '^/dev/nvme[0-9]+n[0-9]+p[0-9]+$'
+        disk=${root%p*}
+        [ "$disk" = "${esp%p*}" ] && [ "$root" != "$esp" ] || die 'Use two different partitions on the same NVMe.'
+        check_parts
+        ;;
+    *) die 'Cancelled.' ;;
+esac
+ask 'New login name [lowercase letters and digits]: '
+user=$answer
+printf '%s\n' "$user" | grep -Eq '^[a-z][a-z0-9]{0,29}$' || die 'Invalid login name.'
+if getent passwd "$user" >/dev/null || getent group "$user" >/dev/null; then die 'Name already used.'; fi
+echo
+lsblk -o NAME,SIZE,MODEL,TYPE,FSTYPE,LABEL "$disk"
+if [ "$mode" = 1 ]; then
+    echo "WRITE NEW GPT AND FORMAT $disk. Any undetected data will be lost."
+else
+    echo 'Existing partitions will not be formatted. Only the selected root and ESP will be written.'
+fi
+echo "Root $root  |  EFI $esp  |  Login $user  |  Asia/Shanghai"
+echo 'GRUB will add EFI/SCRAP and request a UEFI boot entry.'
+echo 'A missing EFI/BOOT/BOOTX64.EFI fallback is created only on a new blank disk.'
+if [ -f /etc/g15/host.pub ]; then
+    echo "SSH: $user, port 2222, desktop key from 192.0.2.10 only. Fresh host identity."
+    echo 'Choose the Local only boot option to install with SSH disabled.'
+fi
+if [ -d "$P/personal" ]; then
+    echo 'Personal settings are unencrypted. The proxy starts with the system when configured.'
+fi
+ask "To continue type INSTALL $disk : "
+[ "$answer" = "INSTALL $disk" ] || die 'Confirmation did not match. Nothing was installed.'
+if [ "$mode" = 1 ]; then
+    blank
+    sfdisk --wipe never --wipe-partitions never "$disk" <<PT
+label: gpt
+size=1GiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
+PT
+    udevadm settle
+    [ -b "$esp" ] && [ -b "$root" ] || die 'Partition devices have not appeared.'
+    for part in "$esp" "$root"; do
+        [ -z "$(wipefs -n --noheadings -O TYPE "$part")" ] || die "Unexpected signature on $part. No format attempted."
+    done
+    mkfs.fat -F 32 -n G15EFI "$esp"
+    mkfs.ext4 -q -m 1 -L G15ROOT "$root"
+    udevadm settle
+fi
+check_parts
+root_uuid=$(blkid -p -s UUID -o value "$root")
+efi_uuid=$(blkid -p -s UUID -o value "$esp")
+[ -n "$root_uuid" ] && [ -n "$efi_uuid" ] || die 'Missing UUID.'
+mount -t ext4 "$root" "$T"
+mounted=1
+is_empty
+mkdir -p "$T"/boot/efi "$T"/dev "$T"/proc "$T"/sys "$T"/run "$T"/etc
+mount -t vfat -o umask=0077 "$esp" "$T/boot/efi"
+[ ! -e "$T/boot/efi/EFI/SCRAP" ] || die 'EFI entry appeared during setup.'
+for x in dev sys; do
+    mount --rbind "/$x" "$T/$x"
+    mount --make-rslave "$T/$x"
+done
+mount -t proc proc "$T/proc"
+mount -t tmpfs -o mode=0755 tmpfs "$T/run"
+cat >"$T/etc/fstab" <<FSTAB
+UUID=$root_uuid  /          ext4  defaults,noatime  0 1
+UUID=$efi_uuid   /boot/efi  vfat  umask=0077        0 2
+FSTAB
+echo 'Installing signed APKs offline. Log in /var/log/g15-install.log'
+if ! "$P/deploy" "$T" "$P" >/var/log/g15-install.log 2>&1; then
+    tail -24 /var/log/g15-install.log
+    die 'Package installation failed. The selected root may contain files.'
+fi
+cp /var/log/g15-install.log "$T/var/log/"
+"$P/account" "$T" "$user"
+echo "Set the password for $user. Use doas for administration."
+until chroot "$T" passwd "$user"; do echo 'Try again or press Ctrl+C to stop.'; done
+chroot "$T" passwd -l root
+cat >>"$T/etc/default/grub" <<'GRUB'
+
+GRUB_DISTRIBUTOR=SCRAP
+GRUB_DISABLE_OS_PROBER=true
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+GRUB_TERMINAL_OUTPUT=console
+GRUB_GFXPAYLOAD_LINUX=keep
+GRUB_TIMEOUT=4
+GRUB
+if grep -q 'module_blacklist=nouveau ' /proc/cmdline; then
+    echo 'GRUB_CMDLINE_LINUX_DEFAULT="quiet module_blacklist=nouveau"' >>"$T/etc/default/grub"
+    echo 'Preserved Intel-only graphics. Edit /etc/default/grub and run update-grub to reverse.'
+fi
+echo 'Installing GRUB for UEFI...'
+chroot "$T" grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=SCRAP --no-nvram --no-floppy
+if [ "$mode" = 1 ] && [ ! -e "$T/boot/efi/EFI/BOOT/BOOTX64.EFI" ]; then
+    chroot "$T" grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram --no-floppy
+fi
+chroot "$T" update-grub
+[ -s "$T/boot/efi/EFI/SCRAP/grubx64.efi" ]
+grep -Fq "vmlinuz-$(uname -r)" "$T/boot/grub/grub.cfg" || die 'GRUB kernel not found.'
+grep -Fq "initrd.img-$(uname -r)" "$T/boot/grub/grub.cfg" || die 'GRUB initrd not found.'
+grep -Fq "$root_uuid" "$T/boot/grub/grub.cfg" || die 'Check GRUB root UUID.'
+chroot "$T" grub-script-check /boot/grub/grub.cfg
+if [ -x "$T/usr/bin/codex" ]; then
+    chroot "$T" codex --version || echo 'Optional client check failed. Boot files are unaffected.'
+fi
+if ! efibootmgr -c -d "$disk" -p "${esp##*p}" -L SCRAP -l '\EFI\SCRAP\grubx64.efi'; then
+    echo 'UEFI boot entry was not created. In BIOS select EFI/SCRAP/grubx64.efi.'
+fi
+sync
+umount -R "$T"
+mounted=0
+echo "Installation complete on $root. Remove the USB after powering off."
+echo "Use doas poweroff, then boot SCRAP and log in as $user."

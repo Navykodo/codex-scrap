@@ -1,0 +1,30 @@
+#!/bin/sh
+printf '\n\033[1;33m  SCRAP    /    废铁\033[0m     0.3    ·    Dell G15 5511\n'
+if [ -e /opt/g15/live ]; then
+    printf '  临时桌面   系统在内存中运行，关机后本次修改消失。\n'
+    printf '  安装入口   顶栏「电源」→「安装到硬盘…」，写盘前会要求确认。\n'
+else
+    printf '  硬盘系统   Win + Ctrl + L 锁屏，合盖睡眠前锁屏。\n'
+fi
+printf '\n\033[1;36m  开始工作\033[0m\n'
+printf '  点顶栏的 Wi-Fi 联网，或接入网线。点「应用」找程序。\n'
+[ ! -x /usr/bin/g15-codex ] || printf '  点 Codex 启动助手。断网时依然可以在终端编辑和编译代码。\n'
+[ ! -x /usr/bin/g15-proxy ] || printf '  点「代理」查看状态或开关。「TUN 开」表示本地虚拟网卡已建立。\n'
+printf '  点「声音」调音量，滚轮增减，右键静音。「电源」可调亮度和关机。\n'
+printf '\n\033[1;36m  快捷键\033[0m\n'
+printf '  Win + Enter   终端        Win + P            应用\n'
+printf '  Win + W       无线网络    Win + Shift + E    文件\n'
+printf '  Ctrl + 空格   中英文      Win + Shift + C    关闭窗口\n'
+printf '  Win + 1…9     工作区      Win + F1           此页\n'
+printf '\n\033[1;36m  本机状态\033[0m\n'
+if [ -r /sys/firmware/acpi/platform_profile ]; then
+    printf '  散热   %s\n' "$(cat /sys/firmware/acpi/platform_profile)"
+fi
+if [ -x /usr/bin/g15-ssh-status ]; then g15-ssh-status | sed 's/^/  /'; fi
+printf '\n  维修手册   scrap-manual\n'
+if [ "${1:-}" = --start ]; then
+    printf '\n  已进入终端，可以直接输入命令。\n\n'
+    exec /bin/sh -i
+fi
+printf '\n  按回车关闭帮助。'
+read -r answer

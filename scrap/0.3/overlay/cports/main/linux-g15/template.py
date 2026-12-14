@@ -1,0 +1,54 @@
+pkgname = "linux-g15"
+pkgver = "6.18.66"
+pkgrel = 1
+archs = ["x86_64"]
+build_style = "linux_kernel"
+configure_args = ["FLAVOR=g15", f"RELEASE={pkgrel}"]
+make_dir = "build"
+make_install_env = {"ZSTD_CLEVEL": "9"}
+hostmakedepends = ["base-kernel-devel"]
+depends = ["base-kernel"]
+provides = ["linux"]
+pkgdesc = "Linux LTS for Dell G15 5511"
+license = "GPL-2.0-only"
+url = "https://kernel.org"
+source = f"https://cdn.kernel.org/pub/linux/kernel/v{pkgver[0]}.x/linux-{pkgver}.tar.xz"
+sha256 = "ec20b4abccab56c0656ae93aa869d650b3436edb6a88cf557b66fb44911811a9"
+# no meaningful checking to be done
+options = [
+    "!ci",
+    "!check",
+    "!debug",
+    "!strip",
+    "!scanrundeps",
+    "!scanshlibs",
+    "!lto",
+    "textrels",
+    "execstack",
+    "foreignelf",  # vdso32
+]
+
+if self.current_target == "custom:generate-configs":
+    hostmakedepends += ["llvm-clang-cross", "ncurses-devel"]
+elif self.profile.cross:
+    broken = "linux-devel does not come out right"
+
+
+@split("devel")
+def _(self):
+    self.depends += ["llvm-clang"]
+    self.options = ["foreignelf", "execstack", "!scanshlibs"]
+    return ["usr/src", "usr/lib/modules/*/build"]
+
+
+@split("dbg", self.build_dbg)
+def _(self):
+    self.options = [
+        "!scanrundeps",
+        "!strip",
+        "!scanshlibs",
+        "foreignelf",
+        "execstack",
+        "textrels",
+    ]
+    return ["usr/lib/debug", "usr/lib/modules/*/apk-dist/boot/System.map-*"]

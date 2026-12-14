@@ -1,0 +1,34 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../build"
+v="$PWD/vm/usr"
+export LD_LIBRARY_PATH="$v/lib/x86_64-linux-gnu"
+export QEMU_MODULE_DIR="$LD_LIBRARY_PATH/qemu"
+mkdir -p test
+n=${2:-t}
+case "$n" in *[!a-zA-Z0-9_-]*) exit 1;; esac
+if [ ! -e "test/$n.vars" ]; then cp "$v/share/OVMF/OVMF_VARS_4M.fd" "test/$n.vars"; fi
+if [ ! -e "test/$n.disk" ]; then truncate -s 18G "test/$n.disk"; fi
+extra=()
+case "$1" in
+    quick) extra=(-kernel iso/live/vmlinuz -initrd iso/live/initrd -append "rdinit=/init dinit_skip_volumes fsck.mode=skip g15serial console=tty0 console=ttyS0,115200");;
+    plain) extra=(-kernel iso/live/vmlinuz -initrd test/plain.initrd -append "rdinit=/init dinit_skip_volumes fsck.mode=skip quiet loglevel=3 console=tty0");;
+    trial) extra=(-cdrom trial.iso -boot order=d);;
+    iso) extra=(-cdrom ../release/SCRAP-G15-5511-v0.3-x86_64.iso -boot order=d);;
+    ventoy) extra=(-device qemu-xhci,id=xhci -drive if=none,id=vtoy,file=test/vtoy.img,format=raw,snapshot=on -device usb-storage,bus=xhci.0,drive=vtoy,bootindex=1);;
+    disk) ;;
+    *) exit 1;;
+esac
+[ -f "test/$n.disk" ] && [ ! -L "test/$n.disk" ] || exit 1
+extra+=(-device ich9-intel-hda -device hda-duplex,audiodev=sound -audiodev none,id=sound)
+if [ -f test/check.img ]; then
+    extra+=(-device qemu-xhci,id=checks -device usb-tablet,bus=checks.0 -drive if=none,id=checksusb,file=test/check.img,format=raw,snapshot=on -device usb-storage,bus=checks.0,drive=checksusb)
+fi
+: > "test/$n.log"
+if [ "${SCRAP_BACKGROUND:-0}" = 1 ]; then extra+=(-daemonize -pidfile "test/$n.pid"); fi
+exec "$v/bin/qemu-system-x86_64" -L "$v/share/qemu" -L "$v/share/seabios" -accel kvm -cpu host -machine q35 -m 8192 -smp 4 -smbios "type=1,manufacturer=Dell Inc.,product=Dell G15 5511" -display none -vga std -net none \
+    -drive if=pflash,format=raw,unit=0,file="$v/share/OVMF/OVMF_CODE_4M.fd",readonly=on \
+    -drive if=pflash,format=raw,unit=1,file="test/$n.vars" \
+    -qmp "unix:test/$n.qmp,server,nowait" -serial "file:test/$n.log" -monitor "unix:test/$n.mon,server,nowait" \
+    -drive if=none,format=raw,file="test/$n.disk",id=nv -device nvme,drive=nv,serial=G15TEST \
+    "${extra[@]}"

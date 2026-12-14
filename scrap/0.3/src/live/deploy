@@ -1,0 +1,42 @@
+#!/bin/sh
+# Single signed APK transaction for both the RAM system and the target.
+set -eu
+export PATH=/usr/bin:/bin
+umask 022
+target=$1
+media=$2
+case "$target" in /new|/mnt/g15) ;; *) exit 1 ;; esac
+[ ! -e "$target/usr/bin/init" ] || exit 1
+mkdir -p "$target/etc/apk/keys" "$target/etc/initramfs-tools/conf.d"
+cp "$media"/keys/*.pub "$target/etc/apk/keys/"
+printf 'v3 %s/repo\n' "$media" >"$target/etc/apk/g15.list"
+# NVMe, VMD, ext4 and keyboard are built into this kernel.
+printf 'MODULES=list\nCOMPRESS=zstd\n' >"$target/etc/initramfs-tools/conf.d/g15"
+printf 'RESUME=none\n' >"$target/etc/initramfs-tools/conf.d/resume"
+apk --root "$target" --arch x86_64 --keys-dir "$target/etc/apk/keys" --no-network --no-cache \
+    --repositories-file "$target/etc/apk/g15.list" --initdb add $(cat "$media/world")
+rm "$target/etc/apk/g15.list"
+mkdir -p "$target/etc/dinit.d/boot.d" "$target/etc/default"
+# The custom kernel only executes native ELF and scripts. Skip the optional
+# handler-registration service which requires CONFIG_BINFMT_MISC.
+printf '# No binfmt_misc in linux-g15.\ntype = internal\ndepends-on: early-fs-local.target\n' >"$target/etc/dinit.d/early-binfmt"
+for svc in dhcpcd iwd bluetoothd tlp; do
+    [ -f "$target/usr/lib/dinit.d/$svc" ]
+    ln -sf "/usr/lib/dinit.d/$svc" "$target/etc/dinit.d/boot.d/$svc"
+done
+ln -sf /usr/share/zoneinfo/Asia/Shanghai "$target/etc/localtime"
+echo 'LANG=C.UTF-8' >"$target/etc/locale.conf"
+echo 'scrap' >"$target/etc/hostname"
+echo '127.0.0.1 localhost scrap' >"$target/etc/hosts"
+echo '::1 localhost scrap' >>"$target/etc/hosts"
+touch "$target/etc/fstab"
+for program in apk dinit; do
+    [ -x "$target/usr/bin/$program" ] || exit 1
+done
+if grep -qx scrap-session "$media/world"; then
+    [ -x "$target/usr/bin/g15-desktop" ] || exit 1
+fi
+if grep -qx linux-g15 "$media/world"; then
+    [ -s "$target/boot/vmlinuz-$(uname -r)" ] && [ -s "$target/usr/lib/modules/$(uname -r)/modules.dep" ] || exit 1
+    [ -s "$target/boot/initrd.img-$(uname -r)" ] || chroot "$target" update-initramfs -c -k "$(uname -r)"
+fi

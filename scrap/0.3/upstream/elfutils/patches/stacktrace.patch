@@ -1,0 +1,43 @@
+diff --git a/src/stackprof.cxx b/src/stackprof.xx
+index 438cb1d..bcc7dfe 100644
+--- a/src/stackprof.cxx
++++ b/src/stackprof.cxx
+@@ -51,6 +51,7 @@
+ #include <linux/perf_event.h>
+ #endif
+ #include <argp.h>
++#include <locale.h>
+ #include <fcntl.h>
+ #include <dirent.h>
+ 
+@@ -545,7 +546,7 @@
+ 
+ sig_atomic_t interrupted;
+ 
+-void sigint_handler (int sig)
++void sigint_handler (int)
+ {
+   interrupted ++;
+   if (interrupted > 1)
+diff --git a/src/Makefile.in b/src/Makefile.in
+index ae59f40..edea014 100644
+--- a/src/Makefile.in
++++ b/src/Makefile.in
+@@ -609,7 +609,7 @@
+ 	    $(NULL_DEREFERENCE_WARNING) $(IMPLICIT_FALLTHROUGH_WARNING) \
+ 	    $(USE_AFTER_FREE3_WARNING) $(MISSING_PARAMETER_NAME_WARNING) \
+ 	    $(DEPRECATED_NON_PROTOTYPE_WARNING) $(FREE_LABELS_WARNING) \
+-	    $(if $($(*F)_no_Werror),,-Werror) \
++	    $(if $($(*F)_no_Werror),,) \
+ 	    $(if $($(*F)_no_Wunused),,-Wunused -Wextra) \
+ 	    $(if $($(*F)_no_Wstack_usage),,$(STACK_USAGE_WARNING)) \
+ 	    $(if $($(*F)_no_Wpacked_not_aligned),$(NO_PACKED_NOT_ALIGNED_WARNING),) \
+@@ -619,7 +619,7 @@
+ 	   $(TRAMPOLINES_WARNING) \
+ 	   $(LOGICAL_OP_WARNING) $(DUPLICATED_COND_WARNING) \
+ 	   $(NULL_DEREFERENCE_WARNING) $(IMPLICIT_FALLTHROUGH_WARNING) \
+-	   $(if $($(*F)_no_Werror),,-Werror) \
++	   $(if $($(*F)_no_Werror),,) \
+ 	   $(if $($(*F)_no_Wunused),,-Wunused -Wextra) \
+ 	   $(if $($(*F)_no_Wstack_usage),,$(STACK_USAGE_WARNING)) \
+ 	   $(if $($(*F)_no_Wpacked_not_aligned),$(NO_PACKED_NOT_ALIGNED_WARNING),) \

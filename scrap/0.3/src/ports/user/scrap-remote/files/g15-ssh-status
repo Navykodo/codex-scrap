@@ -1,0 +1,17 @@
+#!/bin/sh
+if [ ! -r /etc/g15/host.pub ]; then
+    echo "SSH   disabled on this system"
+    exit 0
+fi
+addr=$(cat /run/g15-remote/address 2>/dev/null)
+if [ -n "$addr" ] && ss -4 -lntH | grep -Fq "$addr:2222 "; then
+    echo "SSH   $(cat /etc/g15/login)@$addr   port 2222    from 192.0.2.10 only"
+else
+    if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+        echo 'SSH    等待局域网连接，联网后按 Win + F1 刷新'
+    else
+        echo 'SSH   offline or waiting for a local 192.0.2.x address'
+    fi
+fi
+printf 'Host  '
+ssh-keygen -lf /etc/g15/host.pub | awk '{print $2}'

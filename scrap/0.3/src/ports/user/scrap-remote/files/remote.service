@@ -1,0 +1,8 @@
+type = process
+command = /usr/bin/g15-remote
+restart = on-failure
+restart-delay = 4
+logfile = /var/log/g15-remote.log
+logfile-permissions = 0600
+depends-on: local.target
+depends-on: network.target

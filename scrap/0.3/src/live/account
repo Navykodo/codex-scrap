@@ -1,0 +1,63 @@
+#!/bin/sh
+set -eu
+t=$1
+u=$2
+case "$t" in /new|/mnt/g15) ;; *) exit 1 ;; esac
+chroot "$t" useradd -m -U -G wheel,network,video,render,audio,bluetooth -s /bin/sh "$u"
+home="$t/home/$u"
+if [ -x "$t/usr/bin/g15-desktop" ]; then
+    mkdir -p "$home/.local/share/fcitx5/rime" "$home/.config/fcitx5" "$home/.config/foot" "$home/.config/fuzzel"
+    cp "$t/usr/share/g15/fcitx5/profile" "$home/.config/fcitx5/profile"
+    cp "$t/usr/share/g15/default.custom.yaml" "$home/.local/share/fcitx5/rime/default.custom.yaml"
+    cp "$t/usr/share/g15/foot.ini" "$home/.config/foot/foot.ini"
+    cp "$t/usr/share/g15/fuzzel.ini" "$home/.config/fuzzel/fuzzel.ini"
+    if [ -f "$t/usr/share/applications/thunar.desktop" ]; then
+        printf '[Default Applications]\ninode/directory=thunar.desktop;\n' >"$home/.config/mimeapps.list"
+    fi
+fi
+# All personal data are optional. Never require a proxy to log in.
+case "$t" in
+    /new) data=/new/opt/g15/personal ;;
+    /mnt/g15) data=/opt/g15/personal ;;
+esac
+(
+    umask 077
+    if [ -x "$t/usr/bin/codex" ] && [ -s "$data/config.toml" ]; then
+        mkdir -m 700 "$home/.codex"
+        cp "$data/models.json" "$home/.codex/g15-models.json"
+        cp "$data/provider-env" "$home/.codex/g15-provider-env"
+        sed -e "s|^model_catalog_json[[:space:]]*=.*|model_catalog_json = \"/home/$u/.codex/g15-models.json\"|" \
+            -e "s|/home/builder/|/home/$u/|g" "$data/config.toml" > "$home/.codex/config.toml"
+    fi
+    if [ -f "$t/usr/lib/dinit.d/g15-mihomo" ] && [ -s "$data/config.yaml" ]; then
+        mkdir -m 700 "$t/var/lib/g15-mihomo"
+        for f in config.yaml Country.mmdb geosite.dat; do
+            cp "$data/$f" "$t/var/lib/g15-mihomo/$f"
+        done
+        chroot "$t" chown -R _g15proxy:_g15proxy /var/lib/g15-mihomo
+        ln -s /usr/lib/dinit.d/g15-mihomo "$t/etc/dinit.d/boot.d/g15-mihomo"
+    fi
+)
+if [ -f "$t/usr/lib/dinit.d/g15-remote" ] && [ -s "$t/usr/share/g15/desktop.pub" ] && [ "$(cat /sys/class/dmi/id/product_name 2>/dev/null || :)" = 'Dell G15 5511' ] && ! grep -qw g15local /proc/cmdline; then
+    mkdir -p "$t/etc/g15" "$t/var/chroot/ssh"
+    chroot "$t" ssh-keygen -q -t ed25519 -N '' -C G15 -f /etc/g15/host
+    printf '%s\n' "$u" > "$t/etc/g15/login"
+    ln -s /usr/lib/dinit.d/g15-remote "$t/etc/dinit.d/boot.d/g15-remote"
+fi
+cat >"$home/.profile" <<'END'
+export EDITOR=nvim
+if [ -t 0 ] && [ -z "${SSH_CONNECTION:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    if [ -e /opt/g15/live ]; then
+        doas g15-hardware || g15-hardware
+        echo 'SCRAP 0.3 / Dell G15   -   live in memory, no disk changes'
+        echo '  g15-install   Guided offline installer   |   iwctl   Wi-Fi'
+    fi
+    if [ -x /usr/bin/g15-desktop ] && [ "$(tty)" = /dev/tty1 ] && ! grep -qw g15console /proc/cmdline; then
+        g15-desktop
+    fi
+    echo 'SCRAP 0.3 / Dell G15   |   g15-desktop   g15-hardware   scrap-manual'
+    echo '  g15-desktop --software   |   iwctl   |   doas poweroff'
+    if [ -x /usr/bin/g15-ssh-status ]; then g15-ssh-status; fi
+fi
+END
+chroot "$t" chown -R "$u:$u" "/home/$u"

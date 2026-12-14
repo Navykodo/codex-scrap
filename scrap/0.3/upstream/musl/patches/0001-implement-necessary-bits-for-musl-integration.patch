@@ -1,0 +1,971 @@
+From 30df83fc2e3551d987ef471c7f839bbdf06ebc8e Mon Sep 17 00:00:00 2001
+From: q66 <q66@chimera-linux.org>
+Date: Mon, 7 Dec 2026 18:18:39 +0100
+Subject: [PATCH] implement necessary bits for musl integration
+
+---
+ mimalloc/include/mimalloc.h          |   4 +-
+ mimalloc/include/mimalloc/atomic.h   |  13 +-
+ mimalloc/include/mimalloc/internal.h | 308 ++++++++++++++-------------
+ mimalloc/include/mimalloc/prim.h     |  60 ++++--
+ mimalloc/include/mimalloc/types.h    |   8 +-
+ mimalloc/src/alloc-aligned.c         |   3 +
+ mimalloc/src/alloc.c                 |   8 +-
+ mimalloc/src/arena-abandon.c         |  10 +-
+ mimalloc/src/arena.c                 |   2 +-
+ mimalloc/src/bitmap.h                |  26 +--
+ mimalloc/src/init.c                  |  16 +-
+ mimalloc/src/options.c               |   8 +
+ mimalloc/src/os.c                    |   3 +
+ mimalloc/src/page.c                  |   4 +-
+ mimalloc/src/prim/unix/prim.c        |   5 +-
+ 15 files changed, 267 insertions(+), 211 deletions(-)
+
+diff --git a/mimalloc/include/mimalloc.h b/mimalloc/include/mimalloc.h
+index 1821643..cdbd25e 100644
+--- a/mimalloc/include/mimalloc.h
++++ b/mimalloc/include/mimalloc.h
+@@ -60,7 +60,9 @@ terms of the MIT license. A copy of the license can be found in the file
+   #define mi_attr_alloc_size2(s1,s2)
+   #define mi_attr_alloc_align(p)
+ #elif defined(__GNUC__)                 // includes clang and icc
+-  #if defined(MI_SHARED_LIB) && defined(MI_SHARED_LIB_EXPORT)
++  #ifdef MI_LIBC_BUILD
++    #define mi_decl_export static
++  #elif defined(MI_SHARED_LIB) && defined(MI_SHARED_LIB_EXPORT)
+     #define mi_decl_export              __attribute__((visibility("default")))
+   #else
+     #define mi_decl_export
+diff --git a/mimalloc/include/mimalloc/atomic.h b/mimalloc/include/mimalloc/atomic.h
+index f224e57..9d163c6 100644
+--- a/mimalloc/include/mimalloc/atomic.h
++++ b/mimalloc/include/mimalloc/atomic.h
+@@ -552,7 +552,9 @@ static inline void mi_lock_done(mi_lock_t* lock) {
+ 
+ #elif MI_USE_PTHREADS
+ 
+-#include <string.h> // memcpy
++#ifdef MI_LIBC_BUILD
++static
++#endif
+ void _mi_error_message(int err, const char* fmt, ...);
+ 
+ typedef struct mi_lock_s {
+@@ -574,10 +576,7 @@ static inline void mi_lock_release(mi_lock_t* lock) {
+   pthread_mutex_unlock(&lock->mutex);
+ }
+ static inline void mi_lock_init(mi_lock_t* lock) {
+-  if(lock==NULL) return;
+-  // use this instead of pthread_mutex_init since that can cause allocation on some platforms (and recursively initialize)
+-  const pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+-  memcpy(&lock->mutex,&mutex,sizeof(mutex));
++  pthread_mutex_init(&lock->mutex, NULL);
+ }
+ static inline void mi_lock_done(mi_lock_t* lock) {
+   pthread_mutex_destroy(&lock->mutex);
+@@ -660,8 +659,8 @@ typedef struct mi_atomic_once_s {
+ // Returns `true` only on the first invocation, signifying we can execute an action once.
+ // If it returns `true`, the caller should call `_mi_atomic_once_release` after performing the action.
+ // Other threads (than the initial thread that entered) will block until `_mi_atomic_once_release` has been called.
+-bool _mi_atomic_once_enter(mi_atomic_once_t* once);        // defined in `libc.c`
+-void _mi_atomic_once_release(mi_atomic_once_t* once);      // defined in `libc.c`
++static bool _mi_atomic_once_enter(mi_atomic_once_t* once);        // defined in `libc.c`
++static void _mi_atomic_once_release(mi_atomic_once_t* once);      // defined in `libc.c`
+ 
+ #define mi_atomic_do_once  \
+   static mi_atomic_once_t _mi_once = { MI_ATOMIC_VAR_INIT(0), MI_LOCK_INITIALIZER }; \
+diff --git a/mimalloc/include/mimalloc/internal.h b/mimalloc/include/mimalloc/internal.h
+index c071b8a..6b0d02f 100644
+--- a/mimalloc/include/mimalloc/internal.h
++++ b/mimalloc/include/mimalloc/internal.h
+@@ -13,6 +13,12 @@ terms of the MIT license. A copy of the license can be found in the file
+ // functions and macros.
+ // --------------------------------------------------------------------------
+ 
++#ifdef MI_LIBC_BUILD
++#define mi_decl_internal static
++#else
++#define mi_decl_internal extern
++#endif
++
+ #include "types.h"
+ #include "track.h"
+ 
+@@ -113,105 +119,105 @@ terms of the MIT license. A copy of the license can be found in the file
+ 
+ // "libc.c"
+ #include    <stdarg.h>
+-int         _mi_vsnprintf(char* buf, size_t bufsize, const char* fmt, va_list args);
+-int         _mi_snprintf(char* buf, size_t buflen, const char* fmt, ...);
+-char        _mi_toupper(char c);
+-int         _mi_strnicmp(const char* s, const char* t, size_t n);
+-bool        _mi_strlcpy(char* dest, const char* src, size_t dest_size);  // returns true if the full string was copied
+-bool        _mi_strlcat(char* dest, const char* src, size_t dest_size);  // returns true if the full string was catenated
+-size_t      _mi_strlen(const char* s);
+-size_t      _mi_strnlen(const char* s, size_t max_len);
+-bool        _mi_streq(const char* s, const char* t);
+-int         _mi_getenv(const char* name, char* result, size_t result_size);
++mi_decl_internal int         _mi_vsnprintf(char* buf, size_t bufsize, const char* fmt, va_list args);
++mi_decl_internal int         _mi_snprintf(char* buf, size_t buflen, const char* fmt, ...);
++mi_decl_internal char        _mi_toupper(char c);
++mi_decl_internal int         _mi_strnicmp(const char* s, const char* t, size_t n);
++mi_decl_internal bool        _mi_strlcpy(char* dest, const char* src, size_t dest_size);  // returns true if the full string was copied
++mi_decl_internal bool        _mi_strlcat(char* dest, const char* src, size_t dest_size);  // returns true if the full string was catenated
++mi_decl_internal size_t      _mi_strlen(const char* s);
++mi_decl_internal size_t      _mi_strnlen(const char* s, size_t max_len);
++mi_decl_internal bool        _mi_streq(const char* s, const char* t);
++mi_decl_internal int         _mi_getenv(const char* name, char* result, size_t result_size);
+ 
+ // "options.c"
+-void        _mi_fputs(mi_output_fun* out, void* arg, const char* prefix, const char* message);
+-void        _mi_fprintf(mi_output_fun* out, void* arg, const char* fmt, ...);
+-void        _mi_message(const char* fmt, ...);
+-void        _mi_warning_message(const char* fmt, ...);
+-void        _mi_verbose_message(const char* fmt, ...);
+-void        _mi_trace_message(const char* fmt, ...);
+-void        _mi_options_init(void);
+-long        _mi_option_get_fast(mi_option_t option);
+-void        _mi_error_message(int err, const char* fmt, ...);
++mi_decl_internal void        _mi_fputs(mi_output_fun* out, void* arg, const char* prefix, const char* message);
++mi_decl_internal void        _mi_fprintf(mi_output_fun* out, void* arg, const char* fmt, ...);
++mi_decl_internal void        _mi_message(const char* fmt, ...);
++mi_decl_internal void        _mi_warning_message(const char* fmt, ...);
++mi_decl_internal void        _mi_verbose_message(const char* fmt, ...);
++mi_decl_internal void        _mi_trace_message(const char* fmt, ...);
++mi_decl_internal void        _mi_options_init(void);
++mi_decl_internal long        _mi_option_get_fast(mi_option_t option);
++mi_decl_internal void        _mi_error_message(int err, const char* fmt, ...);
+ 
+ // random.c
+-void        _mi_random_init(mi_random_ctx_t* ctx);
+-void        _mi_random_init_weak(mi_random_ctx_t* ctx);
+-void        _mi_random_reinit_if_weak(mi_random_ctx_t * ctx);
+-void        _mi_random_split(mi_random_ctx_t* ctx, mi_random_ctx_t* new_ctx);
+-uintptr_t   _mi_random_next(mi_random_ctx_t* ctx);
+-uintptr_t   _mi_heap_random_next(mi_heap_t* heap);
+-uintptr_t   _mi_os_random_weak(uintptr_t extra_seed);
++mi_decl_internal void        _mi_random_init(mi_random_ctx_t* ctx);
++mi_decl_internal void        _mi_random_init_weak(mi_random_ctx_t* ctx);
++mi_decl_internal void        _mi_random_reinit_if_weak(mi_random_ctx_t * ctx);
++mi_decl_internal void        _mi_random_split(mi_random_ctx_t* ctx, mi_random_ctx_t* new_ctx);
++mi_decl_internal uintptr_t   _mi_random_next(mi_random_ctx_t* ctx);
++mi_decl_internal uintptr_t   _mi_heap_random_next(mi_heap_t* heap);
++mi_decl_internal uintptr_t   _mi_os_random_weak(uintptr_t extra_seed);
+ static inline uintptr_t _mi_random_shuffle(uintptr_t x);
+ 
+ // init.c
+-extern mi_decl_hidden mi_decl_cache_align mi_stats_t       _mi_stats_main;
+-extern mi_decl_hidden mi_decl_cache_align const mi_page_t  _mi_page_empty;
+-void        _mi_auto_process_init(void);
+-void mi_cdecl _mi_auto_process_done(void) mi_attr_noexcept;
+-bool        _mi_is_redirected(void);
+-bool        _mi_allocator_init(const char** message);
+-void        _mi_allocator_done(void);
+-bool        _mi_is_main_thread(void);
+-size_t      _mi_current_thread_count(void);
+-bool        _mi_preloading(void);           // true while the C runtime is not initialized yet
+-void        _mi_thread_done(mi_heap_t* heap);
+-void        _mi_thread_data_collect(void);
+-void        _mi_tld_init(mi_tld_t* tld, mi_heap_t* bheap);
+-mi_threadid_t _mi_thread_id(void) mi_attr_noexcept;
+-mi_heap_t*    _mi_heap_main_get(void);     // statically allocated main backing heap
+-mi_subproc_t* _mi_subproc_from_id(mi_subproc_id_t subproc_id);
+-void        _mi_heap_guarded_init(mi_heap_t* heap);
++mi_decl_internal mi_decl_cache_align mi_stats_t       _mi_stats_main;
++mi_decl_internal mi_decl_cache_align const mi_page_t  _mi_page_empty;
++mi_decl_internal void        _mi_auto_process_init(void);
++mi_decl_internal void mi_cdecl _mi_auto_process_done(void) mi_attr_noexcept;
++mi_decl_internal bool        _mi_is_redirected(void);
++mi_decl_internal bool        _mi_allocator_init(const char** message);
++mi_decl_internal void        _mi_allocator_done(void);
++mi_decl_internal bool        _mi_is_main_thread(void);
++mi_decl_internal size_t      _mi_current_thread_count(void);
++mi_decl_internal bool        _mi_preloading(void);           // true while the C runtime is not initialized yet
++mi_decl_internal void        _mi_thread_done(mi_heap_t* heap);
++mi_decl_internal void        _mi_thread_data_collect(void);
++mi_decl_internal void        _mi_tld_init(mi_tld_t* tld, mi_heap_t* bheap);
++mi_decl_internal mi_threadid_t _mi_thread_id(void) mi_attr_noexcept;
++mi_decl_internal mi_heap_t*    _mi_heap_main_get(void);     // statically allocated main backing heap
++mi_decl_internal mi_subproc_t* _mi_subproc_from_id(mi_subproc_id_t subproc_id);
++mi_decl_internal void        _mi_heap_guarded_init(mi_heap_t* heap);
+ 
+ // os.c
+-void        _mi_os_init(void);                                            // called from process init
+-void*       _mi_os_alloc(size_t size, mi_memid_t* memid);
+-void*       _mi_os_zalloc(size_t size, mi_memid_t* memid);
+-void        _mi_os_free(void* p, size_t size, mi_memid_t memid);
+-void        _mi_os_free_ex(void* p, size_t size, bool still_committed, mi_memid_t memid);
+-
+-size_t      _mi_os_page_size(void);
+-size_t      _mi_os_good_alloc_size(size_t size);
+-bool        _mi_os_has_overcommit(void);
+-bool        _mi_os_has_virtual_reserve(void);
+-
+-bool        _mi_os_reset(void* addr, size_t size, bool eager);
+-bool        _mi_os_decommit(void* addr, size_t size);
+-bool        _mi_os_unprotect(void* addr, size_t size);
+-bool        _mi_os_purge(void* p, size_t size);
+-bool        _mi_os_purge_ex(void* p, size_t size, bool allow_reset, size_t stat_size);
+-void        _mi_os_reuse(void* p, size_t size);
+-mi_decl_nodiscard bool _mi_os_commit(void* p, size_t size, bool* is_zero);
+-mi_decl_nodiscard bool _mi_os_commit_ex(void* addr, size_t size, bool* is_zero, size_t stat_size);
+-bool        _mi_os_protect(void* addr, size_t size);
+-
+-void*       _mi_os_alloc_aligned(size_t size, size_t alignment, bool commit, bool allow_large, mi_memid_t* memid);
+-void*       _mi_os_alloc_aligned_at_offset(size_t size, size_t alignment, size_t align_offset, bool commit, bool allow_large, mi_memid_t* memid);
+-
+-void*       _mi_os_get_aligned_hint(size_t try_alignment, size_t size);
+-bool        _mi_os_canuse_large_page(size_t size, size_t alignment);
+-size_t      _mi_os_large_page_size(void);
+-void*       _mi_os_alloc_huge_os_pages(size_t pages, int numa_node, mi_msecs_t max_secs, size_t* pages_reserved, size_t* psize, mi_memid_t* memid);
+-
+-int         _mi_os_numa_node_count(void);
+-int         _mi_os_numa_node(void);
++mi_decl_internal void        _mi_os_init(void);                                            // called from process init
++mi_decl_internal void*       _mi_os_alloc(size_t size, mi_memid_t* memid);
++mi_decl_internal void*       _mi_os_zalloc(size_t size, mi_memid_t* memid);
++mi_decl_internal void        _mi_os_free(void* p, size_t size, mi_memid_t memid);
++mi_decl_internal void        _mi_os_free_ex(void* p, size_t size, bool still_committed, mi_memid_t memid);
++
++mi_decl_internal size_t      _mi_os_page_size(void);
++mi_decl_internal size_t      _mi_os_good_alloc_size(size_t size);
++mi_decl_internal bool        _mi_os_has_overcommit(void);
++mi_decl_internal bool        _mi_os_has_virtual_reserve(void);
++
++mi_decl_internal bool        _mi_os_reset(void* addr, size_t size, bool eager);
++mi_decl_internal bool        _mi_os_decommit(void* addr, size_t size);
++mi_decl_internal bool        _mi_os_unprotect(void* addr, size_t size);
++mi_decl_internal bool        _mi_os_purge(void* p, size_t size);
++mi_decl_internal bool        _mi_os_purge_ex(void* p, size_t size, bool allow_reset, size_t stat_size);
++mi_decl_internal void        _mi_os_reuse(void* p, size_t size);
++mi_decl_internal mi_decl_nodiscard bool _mi_os_commit(void* p, size_t size, bool* is_zero);
++mi_decl_internal mi_decl_nodiscard bool _mi_os_commit_ex(void* addr, size_t size, bool* is_zero, size_t stat_size);
++mi_decl_internal bool        _mi_os_protect(void* addr, size_t size);
++
++mi_decl_internal void*       _mi_os_alloc_aligned(size_t size, size_t alignment, bool commit, bool allow_large, mi_memid_t* memid);
++mi_decl_internal void*       _mi_os_alloc_aligned_at_offset(size_t size, size_t alignment, size_t align_offset, bool commit, bool allow_large, mi_memid_t* memid);
++
++mi_decl_internal void*       _mi_os_get_aligned_hint(size_t try_alignment, size_t size);
++mi_decl_internal bool        _mi_os_canuse_large_page(size_t size, size_t alignment);
++mi_decl_internal size_t      _mi_os_large_page_size(void);
++mi_decl_internal void*       _mi_os_alloc_huge_os_pages(size_t pages, int numa_node, mi_msecs_t max_secs, size_t* pages_reserved, size_t* psize, mi_memid_t* memid);
++
++mi_decl_internal int         _mi_os_numa_node_count(void);
++mi_decl_internal int         _mi_os_numa_node(void);
+ 
+ // arena.c
+-mi_arena_id_t _mi_arena_id_none(void);
+-void        _mi_arena_free(void* p, size_t size, size_t still_committed_size, mi_memid_t memid);
+-void*       _mi_arena_alloc(size_t size, bool commit, bool allow_large, mi_arena_id_t req_arena_id, mi_memid_t* memid);
+-void*       _mi_arena_alloc_aligned(size_t size, size_t alignment, size_t align_offset, bool commit, bool allow_large, mi_arena_id_t req_arena_id, mi_memid_t* memid);
+-bool        _mi_arena_memid_is_suitable(mi_memid_t memid, mi_arena_id_t request_arena_id);
+-bool        _mi_arena_contains(const void* p);
+-void        _mi_arenas_collect(bool force_purge);
+-void        _mi_arena_unsafe_destroy_all(void);
++mi_decl_internal mi_arena_id_t _mi_arena_id_none(void);
++mi_decl_internal void        _mi_arena_free(void* p, size_t size, size_t still_committed_size, mi_memid_t memid);
++mi_decl_internal void*       _mi_arena_alloc(size_t size, bool commit, bool allow_large, mi_arena_id_t req_arena_id, mi_memid_t* memid);
++mi_decl_internal void*       _mi_arena_alloc_aligned(size_t size, size_t alignment, size_t align_offset, bool commit, bool allow_large, mi_arena_id_t req_arena_id, mi_memid_t* memid);
++mi_decl_internal bool        _mi_arena_memid_is_suitable(mi_memid_t memid, mi_arena_id_t request_arena_id);
++mi_decl_internal bool        _mi_arena_contains(const void* p);
++mi_decl_internal void        _mi_arenas_collect(bool force_purge);
++mi_decl_internal void        _mi_arena_unsafe_destroy_all(void);
+ 
+-bool        _mi_arena_segment_clear_abandoned(mi_segment_t* segment);
+-void        _mi_arena_segment_mark_abandoned(mi_segment_t* segment);
++mi_decl_internal bool        _mi_arena_segment_clear_abandoned(mi_segment_t* segment);
++mi_decl_internal void        _mi_arena_segment_mark_abandoned(mi_segment_t* segment);
+ 
+-void*       _mi_arena_meta_zalloc(size_t size, mi_memid_t* memid);
+-void        _mi_arena_meta_free(void* p, mi_memid_t memid, size_t size);
++mi_decl_internal void*       _mi_arena_meta_zalloc(size_t size, mi_memid_t* memid);
++mi_decl_internal void        _mi_arena_meta_free(void* p, mi_memid_t memid, size_t size);
+ 
+ typedef struct mi_arena_field_cursor_s { // abstract struct
+   size_t         os_list_count;           // max entries to visit in the OS abandoned list
+@@ -222,91 +228,91 @@ typedef struct mi_arena_field_cursor_s { // abstract struct
+   bool           visit_all;               // ensure all abandoned blocks are seen (blocking)
+   bool           hold_visit_lock;         // if the subproc->abandoned_os_visit_lock is held
+ } mi_arena_field_cursor_t;
+-void          _mi_arena_field_cursor_init(mi_heap_t* heap, mi_subproc_t* subproc, bool visit_all, mi_arena_field_cursor_t* current);
+-mi_segment_t* _mi_arena_segment_clear_abandoned_next(mi_arena_field_cursor_t* previous);
+-void          _mi_arena_field_cursor_done(mi_arena_field_cursor_t* current);
++mi_decl_internal void          _mi_arena_field_cursor_init(mi_heap_t* heap, mi_subproc_t* subproc, bool visit_all, mi_arena_field_cursor_t* current);
++mi_decl_internal mi_segment_t* _mi_arena_segment_clear_abandoned_next(mi_arena_field_cursor_t* previous);
++mi_decl_internal void          _mi_arena_field_cursor_done(mi_arena_field_cursor_t* current);
+ 
+ // "segment-map.c"
+-void        _mi_segment_map_allocated_at(const mi_segment_t* segment);
+-void        _mi_segment_map_freed_at(const mi_segment_t* segment);
+-void        _mi_segment_map_unsafe_destroy(void);
++mi_decl_internal void        _mi_segment_map_allocated_at(const mi_segment_t* segment);
++mi_decl_internal void        _mi_segment_map_freed_at(const mi_segment_t* segment);
++mi_decl_internal void        _mi_segment_map_unsafe_destroy(void);
+ 
+ // "segment.c"
+-mi_page_t* _mi_segment_page_alloc(mi_heap_t* heap, size_t block_size, size_t page_alignment, mi_segments_tld_t* tld);
+-void       _mi_segment_page_free(mi_page_t* page, bool force, mi_segments_tld_t* tld);
+-void       _mi_segment_page_abandon(mi_page_t* page, mi_segments_tld_t* tld);
+-bool       _mi_segment_try_reclaim_abandoned( mi_heap_t* heap, bool try_all, mi_segments_tld_t* tld);
+-void       _mi_segment_collect(mi_segment_t* segment, bool force);
++mi_decl_internal mi_page_t* _mi_segment_page_alloc(mi_heap_t* heap, size_t block_size, size_t page_alignment, mi_segments_tld_t* tld);
++mi_decl_internal void       _mi_segment_page_free(mi_page_t* page, bool force, mi_segments_tld_t* tld);
++mi_decl_internal void       _mi_segment_page_abandon(mi_page_t* page, mi_segments_tld_t* tld);
++mi_decl_internal bool       _mi_segment_try_reclaim_abandoned( mi_heap_t* heap, bool try_all, mi_segments_tld_t* tld);
++mi_decl_internal void       _mi_segment_collect(mi_segment_t* segment, bool force);
+ 
+ #if defined(MI_HUGE_PAGE_ABANDON) && MI_HUGE_PAGE_ABANDON
+-void        _mi_segment_huge_page_free(mi_segment_t* segment, mi_page_t* page, mi_block_t* block);
++mi_decl_internal void        _mi_segment_huge_page_free(mi_segment_t* segment, mi_page_t* page, mi_block_t* block);
+ #else
+-void        _mi_segment_huge_page_reset(mi_segment_t* segment, mi_page_t* page, mi_block_t* block);
++mi_decl_internal void        _mi_segment_huge_page_reset(mi_segment_t* segment, mi_page_t* page, mi_block_t* block);
+ #endif
+ 
+-uint8_t*   _mi_segment_page_start(const mi_segment_t* segment, const mi_page_t* page, size_t* page_size); // page start for any page
+-void       _mi_abandoned_reclaim_all(mi_heap_t* heap, mi_segments_tld_t* tld);
+-void       _mi_abandoned_collect(mi_heap_t* heap, bool force, mi_segments_tld_t* tld);
+-bool       _mi_segment_attempt_reclaim(mi_heap_t* heap, mi_segment_t* segment);
+-bool       _mi_segment_visit_blocks(mi_segment_t* segment, int heap_tag, bool visit_blocks, mi_block_visit_fun* visitor, void* arg);
++mi_decl_internal uint8_t*   _mi_segment_page_start(const mi_segment_t* segment, const mi_page_t* page, size_t* page_size); // page start for any page
++mi_decl_internal void       _mi_abandoned_reclaim_all(mi_heap_t* heap, mi_segments_tld_t* tld);
++mi_decl_internal void       _mi_abandoned_collect(mi_heap_t* heap, bool force, mi_segments_tld_t* tld);
++mi_decl_internal bool       _mi_segment_attempt_reclaim(mi_heap_t* heap, mi_segment_t* segment);
++mi_decl_internal bool       _mi_segment_visit_blocks(mi_segment_t* segment, int heap_tag, bool visit_blocks, mi_block_visit_fun* visitor, void* arg);
+ 
+ // "page.c"
+-void*       _mi_malloc_generic(mi_heap_t* heap, size_t size, bool zero, size_t huge_alignment, mi_page_t** ppage)  mi_attr_noexcept mi_attr_malloc;
++mi_decl_internal void*       _mi_malloc_generic(mi_heap_t* heap, size_t size, bool zero, size_t huge_alignment, mi_page_t** ppage)  mi_attr_noexcept mi_attr_malloc;
+ 
+-void        _mi_page_retire(mi_page_t* page) mi_attr_noexcept;                  // free the page if there are no other pages with many free blocks
+-void        _mi_page_unfull(mi_page_t* page);
+-void        _mi_page_free(mi_page_t* page, mi_page_queue_t* pq, bool force);   // free the page
+-void        _mi_page_abandon(mi_page_t* page, mi_page_queue_t* pq);            // abandon the page, to be picked up by another thread...
+-void        _mi_page_force_abandon(mi_page_t* page);
++mi_decl_internal void        _mi_page_retire(mi_page_t* page) mi_attr_noexcept;                  // free the page if there are no other pages with many free blocks
++mi_decl_internal void        _mi_page_unfull(mi_page_t* page);
++mi_decl_internal void        _mi_page_free(mi_page_t* page, mi_page_queue_t* pq, bool force);   // free the page
++mi_decl_internal void        _mi_page_abandon(mi_page_t* page, mi_page_queue_t* pq);            // abandon the page, to be picked up by another thread...
++mi_decl_internal void        _mi_page_force_abandon(mi_page_t* page);
+ 
+-void        _mi_heap_delayed_free_all(mi_heap_t* heap);
+-bool        _mi_heap_delayed_free_partial(mi_heap_t* heap);
+-void        _mi_heap_collect_retired(mi_heap_t* heap, bool force);
++mi_decl_internal void        _mi_heap_delayed_free_all(mi_heap_t* heap);
++mi_decl_internal bool        _mi_heap_delayed_free_partial(mi_heap_t* heap);
++mi_decl_internal void        _mi_heap_collect_retired(mi_heap_t* heap, bool force);
+ 
+-void        _mi_page_use_delayed_free(mi_page_t* page, mi_delayed_t delay, bool override_never);
+-bool        _mi_page_try_use_delayed_free(mi_page_t* page, mi_delayed_t delay, bool override_never);
+-size_t      _mi_page_queue_append(mi_heap_t* heap, mi_page_queue_t* pq, mi_page_queue_t* append);
+-void        _mi_deferred_free(mi_heap_t* heap, bool force);
++mi_decl_internal void        _mi_page_use_delayed_free(mi_page_t* page, mi_delayed_t delay, bool override_never);
++mi_decl_internal bool        _mi_page_try_use_delayed_free(mi_page_t* page, mi_delayed_t delay, bool override_never);
++mi_decl_internal size_t      _mi_page_queue_append(mi_heap_t* heap, mi_page_queue_t* pq, mi_page_queue_t* append);
++mi_decl_internal void        _mi_deferred_free(mi_heap_t* heap, bool force);
+ 
+-void        _mi_page_free_collect(mi_page_t* page,bool force);
+-void        _mi_page_reclaim(mi_heap_t* heap, mi_page_t* page);   // callback from segments
++mi_decl_internal void        _mi_page_free_collect(mi_page_t* page,bool force);
++mi_decl_internal void        _mi_page_reclaim(mi_heap_t* heap, mi_page_t* page);   // callback from segments
+ 
+-size_t      _mi_page_stats_bin(const mi_page_t* page); // for stats
+-size_t      _mi_bin_size(size_t bin);                  // for stats
+-size_t      _mi_bin(size_t size);                      // for stats
++mi_decl_internal size_t      _mi_page_stats_bin(const mi_page_t* page); // for stats
++mi_decl_internal size_t      _mi_bin_size(size_t bin);                  // for stats
++mi_decl_internal size_t      _mi_bin(size_t size);                      // for stats
+ 
+ // "heap.c"
+-void        _mi_heap_init(mi_heap_t* heap, mi_tld_t* tld, mi_arena_id_t arena_id, bool noreclaim, uint8_t tag);
+-void        _mi_heap_destroy_pages(mi_heap_t* heap);
+-void        _mi_heap_collect_abandon(mi_heap_t* heap);
+-void        _mi_heap_set_default_direct(mi_heap_t* heap);
+-bool        _mi_heap_memid_is_suitable(mi_heap_t* heap, mi_memid_t memid);
+-void        _mi_heap_unsafe_destroy_all(mi_heap_t* heap);
+-mi_heap_t*  _mi_heap_by_tag(mi_heap_t* heap, uint8_t tag);
+-void        _mi_heap_area_init(mi_heap_area_t* area, mi_page_t* page);
+-bool        _mi_heap_area_visit_blocks(const mi_heap_area_t* area, mi_page_t* page, mi_block_visit_fun* visitor, void* arg);
++mi_decl_internal void        _mi_heap_init(mi_heap_t* heap, mi_tld_t* tld, mi_arena_id_t arena_id, bool noreclaim, uint8_t tag);
++mi_decl_internal void        _mi_heap_destroy_pages(mi_heap_t* heap);
++mi_decl_internal void        _mi_heap_collect_abandon(mi_heap_t* heap);
++mi_decl_internal void        _mi_heap_set_default_direct(mi_heap_t* heap);
++mi_decl_internal bool        _mi_heap_memid_is_suitable(mi_heap_t* heap, mi_memid_t memid);
++mi_decl_internal void        _mi_heap_unsafe_destroy_all(mi_heap_t* heap);
++mi_decl_internal mi_heap_t*  _mi_heap_by_tag(mi_heap_t* heap, uint8_t tag);
++mi_decl_internal void        _mi_heap_area_init(mi_heap_area_t* area, mi_page_t* page);
++mi_decl_internal bool        _mi_heap_area_visit_blocks(const mi_heap_area_t* area, mi_page_t* page, mi_block_visit_fun* visitor, void* arg);
+ 
+ // "stats.c"
+-void        _mi_stats_done(mi_stats_t* stats);
+-void        _mi_stats_merge_thread(mi_tld_t* tld);
+-mi_msecs_t  _mi_clock_now(void);
+-mi_msecs_t  _mi_clock_end(mi_msecs_t start);
+-mi_msecs_t  _mi_clock_start(void);
++mi_decl_internal void        _mi_stats_done(mi_stats_t* stats);
++mi_decl_internal void        _mi_stats_merge_thread(mi_tld_t* tld);
++mi_decl_internal mi_msecs_t  _mi_clock_now(void);
++mi_decl_internal mi_msecs_t  _mi_clock_end(mi_msecs_t start);
++mi_decl_internal mi_msecs_t  _mi_clock_start(void);
+ 
+ // "alloc.c"
+-void*       _mi_page_malloc_zero(mi_heap_t* heap, mi_page_t* page, size_t size, bool zero, mi_page_t** ppage) mi_attr_noexcept;  // called from `_mi_malloc_generic`
+-void*       _mi_page_malloc(mi_heap_t* heap, mi_page_t* page, size_t size) mi_attr_noexcept;                  // called from `_mi_heap_malloc_aligned`
+-void*       _mi_page_malloc_zeroed(mi_heap_t* heap, mi_page_t* page, size_t size) mi_attr_noexcept;           // called from `_mi_heap_malloc_aligned`
+-void*       _mi_heap_malloc_zero(mi_heap_t* heap, size_t size, bool zero) mi_attr_noexcept;
+-void*       _mi_heap_malloc_zero_ex(mi_heap_t* heap, size_t size, bool zero, size_t huge_alignment, mi_page_t** ppage) mi_attr_noexcept;     // called from `_mi_heap_malloc_aligned`
+-void*       _mi_heap_realloc_zero(mi_heap_t* heap, void* p, size_t oldsize, size_t newsize, bool zero, size_t* pblock_size_pre, size_t* pblock_size_post) mi_attr_noexcept;
+-mi_block_t* _mi_page_ptr_unalign(const mi_page_t* page, const void* p);
+-bool        _mi_free_delayed_block(mi_block_t* block);
+-void        _mi_free_generic(mi_segment_t* segment, mi_page_t* page, bool is_local, void* p) mi_attr_noexcept;  // for runtime integration
+-void        _mi_padding_shrink(const mi_page_t* page, const mi_block_t* block, const size_t min_size);
+-size_t      _mi_page_usable_size(const mi_page_t* page, const void* p) mi_attr_noexcept;
++mi_decl_internal void*       _mi_page_malloc_zero(mi_heap_t* heap, mi_page_t* page, size_t size, bool zero, mi_page_t** ppage) mi_attr_noexcept;  // called from `_mi_malloc_generic`
++mi_decl_internal void*       _mi_page_malloc(mi_heap_t* heap, mi_page_t* page, size_t size) mi_attr_noexcept;                  // called from `_mi_heap_malloc_aligned`
++mi_decl_internal void*       _mi_page_malloc_zeroed(mi_heap_t* heap, mi_page_t* page, size_t size) mi_attr_noexcept;           // called from `_mi_heap_malloc_aligned`
++mi_decl_internal void*       _mi_heap_malloc_zero(mi_heap_t* heap, size_t size, bool zero) mi_attr_noexcept;
++mi_decl_internal void*       _mi_heap_malloc_zero_ex(mi_heap_t* heap, size_t size, bool zero, size_t huge_alignment, mi_page_t** ppage) mi_attr_noexcept;     // called from `_mi_heap_malloc_aligned`
++mi_decl_internal void*       _mi_heap_realloc_zero(mi_heap_t* heap, void* p, size_t oldsize, size_t newsize, bool zero, size_t* pblock_size_pre, size_t* pblock_size_post) mi_attr_noexcept;
++mi_decl_internal mi_block_t* _mi_page_ptr_unalign(const mi_page_t* page, const void* p);
++mi_decl_internal bool        _mi_free_delayed_block(mi_block_t* block);
++mi_decl_internal void        _mi_free_generic(mi_segment_t* segment, mi_page_t* page, bool is_local, void* p) mi_attr_noexcept;  // for runtime integration
++mi_decl_internal void        _mi_padding_shrink(const mi_page_t* page, const mi_block_t* block, const size_t min_size);
++mi_decl_internal size_t      _mi_page_usable_size(const mi_page_t* page, const void* p) mi_attr_noexcept;
+ #if MI_DEBUG>1
+-bool        _mi_page_is_valid(mi_page_t* page);
++mi_decl_internal bool        _mi_page_is_valid(mi_page_t* page);
+ #endif
+ 
+ 
+@@ -929,8 +935,8 @@ static inline bool mi_commit_mask_is_full(const mi_commit_mask_t* cm) {
+ }
+ 
+ // defined in `segment.c`:
+-size_t _mi_commit_mask_committed_size(const mi_commit_mask_t* cm, size_t total);
+-size_t _mi_commit_mask_next_run(const mi_commit_mask_t* cm, size_t* idx);
++mi_decl_internal size_t _mi_commit_mask_committed_size(const mi_commit_mask_t* cm, size_t total);
++mi_decl_internal size_t _mi_commit_mask_next_run(const mi_commit_mask_t* cm, size_t* idx);
+ 
+ #define mi_commit_mask_foreach(cm,idx,count) \
+   idx = 0; \
+@@ -1109,7 +1115,7 @@ static inline size_t mi_bsr(size_t x) {
+   return (x==0 ? MI_SIZE_BITS : MI_SIZE_BITS - 1 - mi_clz(x));
+ }
+ 
+-size_t _mi_popcount_generic(size_t x);
++mi_decl_internal size_t _mi_popcount_generic(size_t x);
+ 
+ static inline size_t mi_popcount(size_t x) {
+   if (x<=1) return x;
+diff --git a/mimalloc/include/mimalloc/prim.h b/mimalloc/include/mimalloc/prim.h
+index 6ce04c3..a65111a 100644
+--- a/mimalloc/include/mimalloc/prim.h
++++ b/mimalloc/include/mimalloc/prim.h
+@@ -32,10 +32,10 @@ typedef struct mi_os_mem_config_s {
+ } mi_os_mem_config_t;
+ 
+ // Initialize
+-void _mi_prim_mem_init( mi_os_mem_config_t* config );
++mi_decl_internal void _mi_prim_mem_init( mi_os_mem_config_t* config );
+ 
+ // Free OS memory
+-int _mi_prim_free(void* addr, size_t size );
++mi_decl_internal int _mi_prim_free(void* addr, size_t size );
+ 
+ // Allocate OS memory. Return NULL on error.
+ // The `try_alignment` is just a hint and the returned pointer does not have to be aligned.
+@@ -45,46 +45,46 @@ int _mi_prim_free(void* addr, size_t size );
+ // The `hint_addr` address is either `NULL` or a preferred allocation address but can be ignored.
+ // pre: !commit => !allow_large
+ //      try_alignment >= _mi_os_page_size() and a power of 2
+-int _mi_prim_alloc(void* hint_addr, size_t size, size_t try_alignment, bool commit, bool allow_large, bool* is_large, bool* is_zero, void** addr);
++mi_decl_internal int _mi_prim_alloc(void* hint_addr, size_t size, size_t try_alignment, bool commit, bool allow_large, bool* is_large, bool* is_zero, void** addr);
+ 
+ // Commit memory. Returns error code or 0 on success.
+ // For example, on Linux this would make the memory PROT_READ|PROT_WRITE.
+ // `is_zero` is set to true if the memory was zero initialized (e.g. on Windows)
+-int _mi_prim_commit(void* addr, size_t size, bool* is_zero);
++mi_decl_internal int _mi_prim_commit(void* addr, size_t size, bool* is_zero);
+ 
+ // Decommit memory. Returns error code or 0 on success. The `needs_recommit` result is true
+ // if the memory would need to be re-committed. For example, on Windows this is always true,
+ // but on Linux we could use MADV_DONTNEED to decommit which does not need a recommit.
+ // pre: needs_recommit != NULL
+-int _mi_prim_decommit(void* addr, size_t size, bool* needs_recommit);
++mi_decl_internal int _mi_prim_decommit(void* addr, size_t size, bool* needs_recommit);
+ 
+ // Reset memory. The range keeps being accessible but the content might be reset to zero at any moment.
+ // If `eager`, the memory should be released immediately (e.g. `MADV_DONTNEED` instead of `MADV_FREE`).
+ // Returns error code or 0 on success.
+-int _mi_prim_reset(void* addr, size_t size, bool eager);
++mi_decl_internal int _mi_prim_reset(void* addr, size_t size, bool eager);
+ 
+ // Reuse memory. This is called for memory that is already committed but
+ // may have been reset (`_mi_prim_reset`) or decommitted (`_mi_prim_decommit`) where `needs_recommit` was false.
+ // Returns error code or 0 on success. On most platforms this is a no-op.
+-int _mi_prim_reuse(void* addr, size_t size);
++mi_decl_internal int _mi_prim_reuse(void* addr, size_t size);
+ 
+ // Protect memory. Returns error code or 0 on success.
+-int _mi_prim_protect(void* addr, size_t size, bool protect);
++mi_decl_internal int _mi_prim_protect(void* addr, size_t size, bool protect);
+ 
+ // Allocate huge (1GiB) pages possibly associated with a NUMA node.
+ // `is_zero` is set to true if the memory was zero initialized (as on most OS's)
+ // pre: size > 0  and a multiple of 1GiB.
+ //      numa_node is either negative (don't care), or a numa node number.
+-int _mi_prim_alloc_huge_os_pages(void* hint_addr, size_t size, int numa_node, bool* is_zero, void** addr);
++mi_decl_internal int _mi_prim_alloc_huge_os_pages(void* hint_addr, size_t size, int numa_node, bool* is_zero, void** addr);
+ 
+ // Return the current NUMA node
+-size_t _mi_prim_numa_node(void);
++mi_decl_internal size_t _mi_prim_numa_node(void);
+ 
+ // Return the number of logical NUMA nodes
+-size_t _mi_prim_numa_node_count(void);
++mi_decl_internal size_t _mi_prim_numa_node_count(void);
+ 
+ // Clock ticks
+-mi_msecs_t _mi_prim_clock_now(void);
++mi_decl_internal mi_msecs_t _mi_prim_clock_now(void);
+ 
+ // Return process information (only for statistics)
+ typedef struct mi_process_info_s {
+@@ -98,35 +98,35 @@ typedef struct mi_process_info_s {
+   size_t      page_faults;
+ } mi_process_info_t;
+ 
+-void _mi_prim_process_info(mi_process_info_t* pinfo);
++mi_decl_internal void _mi_prim_process_info(mi_process_info_t* pinfo);
+ 
+ // Default stderr output. (only for warnings etc. with verbose enabled)
+ // msg != NULL && _mi_strlen(msg) > 0
+-void _mi_prim_out_stderr( const char* msg );
++mi_decl_internal void _mi_prim_out_stderr( const char* msg );
+ 
+ // Get an environment variable. (only for options)
+ // name != NULL, result != NULL, result_size >= 64
+ // Return 1 for success, 0 if not found,
+ // and -1 on error (for example, if `getenv` cannot be called yet during preloading).
+-int _mi_prim_getenv(const char* name, char* result, size_t result_size);
++mi_decl_internal int _mi_prim_getenv(const char* name, char* result, size_t result_size);
+ 
+ // Running with elevated privileges (e.g. a setuid/setgid executable)?
+ // In that case the environment is untrusted.
+-bool _mi_prim_is_elevated(void);
++mi_decl_internal bool _mi_prim_is_elevated(void);
+ 
+ 
+ // Fill a buffer with strong randomness; return `false` on error or if
+ // there is no strong randomization available.
+-bool _mi_prim_random_buf(void* buf, size_t buf_len);
++mi_decl_internal bool _mi_prim_random_buf(void* buf, size_t buf_len);
+ 
+ // Called on the first thread start, and should ensure `_mi_thread_done` is called on thread termination.
+-void _mi_prim_thread_init_auto_done(void);
++mi_decl_internal void _mi_prim_thread_init_auto_done(void);
+ 
+ // Called on process exit and may take action to clean up resources associated with the thread auto done.
+-void _mi_prim_thread_done_auto_done(void);
++mi_decl_internal void _mi_prim_thread_done_auto_done(void);
+ 
+ // Called when the default heap for a thread changes
+-void _mi_prim_thread_associate_default_heap(mi_heap_t* heap);
++mi_decl_internal void _mi_prim_thread_associate_default_heap(mi_heap_t* heap);
+ 
+ 
+ //-------------------------------------------------------------------
+@@ -270,6 +270,7 @@ static inline void mi_prim_tls_slot_set(size_t slot, void* value) mi_attr_noexce
+ //-------------------------------------------------------------------
+ 
+ 
++#ifndef MI_LIBC_BUILD
+ // Do we have __builtin_thread_pointer? This would be the preferred way to get a unique thread id
+ // but unfortunately, it seems we cannot test for this reliably at this time (see issue #883)
+ // Nevertheless, it seems needed on older graviton platforms (see issue #851).
+@@ -287,12 +288,15 @@ static inline void mi_prim_tls_slot_set(size_t slot, void* value) mi_attr_noexce
+     #endif
+   #endif
+ #endif
++#endif
+ 
+ 
+ 
+ // defined in `init.c`; do not use these directly
++#ifndef MI_LIBC_BUILD
+ extern mi_decl_hidden mi_decl_thread mi_heap_t* _mi_heap_default;  // default heap to allocate from
+-extern mi_decl_hidden bool _mi_process_is_initialized;             // has mi_process_init been called?
++#endif
++mi_decl_internal bool _mi_process_is_initialized;             // has mi_process_init been called?
+ 
+ static inline mi_threadid_t _mi_prim_thread_id(void) mi_attr_noexcept;
+ 
+@@ -334,6 +338,13 @@ static inline mi_threadid_t _mi_prim_thread_id(void) mi_attr_noexcept {
+   #endif
+ }
+ 
++#elif defined(MI_LIBC_BUILD)
++
++// chimera musl
++static inline mi_threadid_t _mi_prim_thread_id(void) mi_attr_noexcept {
++  return __pthread_self()->tid;
++}
++
+ #else
+ 
+ // otherwise use portable C, taking the address of a thread local variable (this is still very fast on most platforms).
+@@ -436,6 +447,13 @@ static inline mi_heap_t* mi_prim_get_default_heap(void) {
+   return (mi_unlikely(heap == NULL) ? (mi_heap_t*)&_mi_heap_empty : heap);
+ }
+ 
++#elif defined(MI_LIBC_BUILD)
++
++// chimera musl
++static inline mi_heap_t* mi_prim_get_default_heap(void) {
++  return __pthread_self()->malloc_tls;
++}
++
+ #else // default using a thread local variable; used on most platforms.
+ 
+ static inline mi_heap_t* mi_prim_get_default_heap(void) {
+diff --git a/mimalloc/include/mimalloc/types.h b/mimalloc/include/mimalloc/types.h
+index bafa2da..45bb824 100644
+--- a/mimalloc/include/mimalloc/types.h
++++ b/mimalloc/include/mimalloc/types.h
+@@ -690,11 +690,11 @@ struct mi_tld_s {
+ #endif
+ 
+ // add to stat keeping track of the peak
+-void _mi_stat_increase(mi_stat_count_t* stat, size_t amount);
+-void _mi_stat_decrease(mi_stat_count_t* stat, size_t amount);
+-void _mi_stat_adjust_decrease(mi_stat_count_t* stat, size_t amount);
++mi_decl_internal void _mi_stat_increase(mi_stat_count_t* stat, size_t amount);
++mi_decl_internal void _mi_stat_decrease(mi_stat_count_t* stat, size_t amount);
++mi_decl_internal void _mi_stat_adjust_decrease(mi_stat_count_t* stat, size_t amount);
+ // counters can just be increased
+-void _mi_stat_counter_increase(mi_stat_counter_t* stat, size_t amount);
++mi_decl_internal void _mi_stat_counter_increase(mi_stat_counter_t* stat, size_t amount);
+ 
+ #if (MI_STAT)
+ #define mi_stat_increase(stat,amount)         _mi_stat_increase( &(stat), amount)
+diff --git a/mimalloc/src/alloc-aligned.c b/mimalloc/src/alloc-aligned.c
+index 0205401..accbd96 100644
+--- a/mimalloc/src/alloc-aligned.c
++++ b/mimalloc/src/alloc-aligned.c
+@@ -30,6 +30,7 @@ static mi_decl_noinline mi_decl_restrict void* mi_heap_malloc_guarded_aligned(mi
+   mi_assert_internal(alignment > 0 && alignment < MI_BLOCK_ALIGNMENT_MAX);
+   if mi_unlikely(alignment >= MI_BLOCK_ALIGNMENT_MAX || size > (MI_MAX_ALLOC_SIZE - MI_PADDING_SIZE - alignment)) {
+     _mi_error_message(EOVERFLOW, "(guarded) aligned allocation request is too large (size %zu, alignment %zu)\n", size, alignment);
++    errno = ENOMEM;
+     return NULL;
+   }
+   const size_t oversize = size + alignment - 1;
+@@ -72,6 +73,7 @@ static mi_decl_noinline void* mi_heap_malloc_zero_aligned_at_overalloc(mi_heap_t
+     if mi_unlikely(offset != 0) {
+       // todo: cannot support offset alignment for very large alignments yet
+       _mi_error_message(EOVERFLOW, "aligned allocation with a very large alignment cannot be used with an alignment offset (size %zu, alignment %zu, offset %zu)\n", size, alignment, offset);
++      errno = EINVAL;
+       return NULL;
+     }
+     oversize = (size <= MI_SMALL_SIZE_MAX ? MI_SMALL_SIZE_MAX + 1 /* ensure we use generic malloc path */ : size);
+@@ -177,6 +179,7 @@ static mi_decl_noinline void* mi_heap_malloc_zero_aligned_at_generic(mi_heap_t*
+ 
+ static mi_decl_cold mi_decl_noinline void* mi_error_bad_alignment(size_t size, size_t alignment, size_t offset) {
+   _mi_error_message(EINVAL, "aligned allocation requires the alignment to be a power-of-two (size %zu, alignment %zu, offset %zu)\n", size, alignment, offset);
++  errno = EINVAL;
+   return NULL;
+ }
+ 
+diff --git a/mimalloc/src/alloc.c b/mimalloc/src/alloc.c
+index cc1472c..47f84b6 100644
+--- a/mimalloc/src/alloc.c
++++ b/mimalloc/src/alloc.c
+@@ -220,7 +220,7 @@ mi_decl_nodiscard mi_decl_restrict void* mi_zalloc(size_t size) mi_attr_noexcept
+ 
+ mi_decl_nodiscard extern inline mi_decl_restrict void* mi_heap_calloc(mi_heap_t* heap, size_t count, size_t size) mi_attr_noexcept {
+   size_t total;
+-  if (mi_count_size_overflow(count,size,&total)) return NULL;
++  if (mi_count_size_overflow(count,size,&total)) { errno = ENOMEM; return NULL; }
+   return mi_heap_zalloc(heap,total);
+ }
+ 
+@@ -249,7 +249,7 @@ mi_decl_nodiscard mi_decl_restrict void* mi_uzalloc_small(size_t size, size_t* p
+   return mi_ublock_size(p,page,pblock_size);
+ }
+ 
+-mi_decl_nodiscard mi_decl_restrict void* mi_heap_umalloc(mi_heap_t* heap, size_t size, size_t* pblock_size) mi_attr_noexcept {
++static mi_decl_nodiscard mi_decl_restrict void* mi_heap_umalloc(mi_heap_t* heap, size_t size, size_t* pblock_size) mi_attr_noexcept {
+   mi_page_t* page;
+   void* p = _mi_heap_malloc_zero_ex(heap, size, false, 0, &page);
+   return mi_ublock_size(p,page,pblock_size);
+@@ -259,7 +259,7 @@ mi_decl_nodiscard mi_decl_restrict void* mi_umalloc(size_t size, size_t* pblock_
+   return mi_heap_umalloc(mi_prim_get_default_heap(), size, pblock_size);
+ }
+ 
+-mi_decl_nodiscard mi_decl_restrict void* mi_uzalloc(size_t size, size_t* pblock_size) mi_attr_noexcept {
++static mi_decl_nodiscard mi_decl_restrict void* mi_uzalloc(size_t size, size_t* pblock_size) mi_attr_noexcept {
+   mi_page_t* page;
+   void* p = _mi_heap_malloc_zero_ex(mi_prim_get_default_heap(), size, true, 0, &page);
+   return mi_ublock_size(p,page,pblock_size);
+@@ -638,7 +638,7 @@ static bool mi_try_new_handler(bool nothrow) {
+ #else
+ typedef void (*std_new_handler_t)(void);
+ 
+-#if (defined(__GNUC__) || (defined(__clang__) && !defined(_MSC_VER)))  // exclude clang-cl, see issue #631
++#if !defined(MI_LIBC_BUILD) && (defined(__GNUC__) || (defined(__clang__) && !defined(_MSC_VER)))  // exclude clang-cl, see issue #631
+ std_new_handler_t __attribute__((weak)) _ZSt15get_new_handlerv(void) {
+   return NULL;
+ }
+diff --git a/mimalloc/src/arena-abandon.c b/mimalloc/src/arena-abandon.c
+index 172f606..829757d 100644
+--- a/mimalloc/src/arena-abandon.c
++++ b/mimalloc/src/arena-abandon.c
+@@ -14,11 +14,11 @@ terms of the MIT license. A copy of the license can be found in the file
+ #endif
+ 
+ // Minimal exports for arena-abandoned.
+-size_t      mi_arena_id_index(mi_arena_id_t id);
+-mi_arena_t* mi_arena_from_index(size_t idx);
+-size_t      mi_arena_get_count(void);
+-void*       mi_arena_block_start(mi_arena_t* arena, mi_bitmap_index_t bindex);
+-bool        mi_arena_memid_indices(mi_memid_t memid, size_t* arena_index, mi_bitmap_index_t* bitmap_index);
++static size_t      mi_arena_id_index(mi_arena_id_t id);
++static mi_arena_t* mi_arena_from_index(size_t idx);
++static size_t      mi_arena_get_count(void);
++static void*       mi_arena_block_start(mi_arena_t* arena, mi_bitmap_index_t bindex);
++static bool        mi_arena_memid_indices(mi_memid_t memid, size_t* arena_index, mi_bitmap_index_t* bitmap_index);
+ 
+ /* -----------------------------------------------------------
+   Abandoned blocks/segments:
+diff --git a/mimalloc/src/arena.c b/mimalloc/src/arena.c
+index 07e7800..5cfbdd4 100644
+--- a/mimalloc/src/arena.c
++++ b/mimalloc/src/arena.c
+@@ -99,7 +99,7 @@ bool _mi_arena_memid_is_suitable(mi_memid_t memid, mi_arena_id_t request_arena_i
+   }
+ }
+ 
+-bool _mi_arena_memid_is_os_allocated(mi_memid_t memid) {
++static bool _mi_arena_memid_is_os_allocated(mi_memid_t memid) {
+   return (memid.memkind == MI_MEM_OS);
+ }
+ 
+diff --git a/mimalloc/src/bitmap.h b/mimalloc/src/bitmap.h
+index 06c8536..2ae2220 100644
+--- a/mimalloc/src/bitmap.h
++++ b/mimalloc/src/bitmap.h
+@@ -72,30 +72,30 @@ static inline size_t mi_bitmap_index_bit(mi_bitmap_index_t bitmap_idx) {
+ 
+ // Try to atomically claim a sequence of `count` bits in a single
+ // field at `idx` in `bitmap`. Returns `true` on success.
+-bool _mi_bitmap_try_find_claim_field(mi_bitmap_t bitmap, size_t idx, const size_t count, mi_bitmap_index_t* bitmap_idx);
++mi_decl_internal bool _mi_bitmap_try_find_claim_field(mi_bitmap_t bitmap, size_t idx, const size_t count, mi_bitmap_index_t* bitmap_idx);
+ 
+ // Starts at idx, and wraps around to search in all `bitmap_fields` fields.
+ // For now, `count` can be at most MI_BITMAP_FIELD_BITS and will never cross fields.
+-bool _mi_bitmap_try_find_from_claim(mi_bitmap_t bitmap, const size_t bitmap_fields, const size_t start_field_idx, const size_t count, mi_bitmap_index_t* bitmap_idx);
++mi_decl_internal bool _mi_bitmap_try_find_from_claim(mi_bitmap_t bitmap, const size_t bitmap_fields, const size_t start_field_idx, const size_t count, mi_bitmap_index_t* bitmap_idx);
+ 
+ // Like _mi_bitmap_try_find_from_claim but with an extra predicate that must be fullfilled
+ typedef bool (mi_cdecl *mi_bitmap_pred_fun_t)(mi_bitmap_index_t bitmap_idx, void* pred_arg);
+-bool _mi_bitmap_try_find_from_claim_pred(mi_bitmap_t bitmap, const size_t bitmap_fields, const size_t start_field_idx, const size_t count, mi_bitmap_pred_fun_t pred_fun, void* pred_arg, mi_bitmap_index_t* bitmap_idx);
++mi_decl_internal bool _mi_bitmap_try_find_from_claim_pred(mi_bitmap_t bitmap, const size_t bitmap_fields, const size_t start_field_idx, const size_t count, mi_bitmap_pred_fun_t pred_fun, void* pred_arg, mi_bitmap_index_t* bitmap_idx);
+ 
+ // Set `count` bits at `bitmap_idx` to 0 atomically
+ // Returns `true` if all `count` bits were 1 previously.
+-bool _mi_bitmap_unclaim(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
++mi_decl_internal bool _mi_bitmap_unclaim(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
+ 
+ // Try to set `count` bits at `bitmap_idx` from 0 to 1 atomically. 
+ // Returns `true` if successful when all previous `count` bits were 0.
+-bool _mi_bitmap_try_claim(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
++mi_decl_internal bool _mi_bitmap_try_claim(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
+ 
+ // Set `count` bits at `bitmap_idx` to 1 atomically
+ // Returns `true` if all `count` bits were 0 previously. `any_zero` is `true` if there was at least one zero bit.
+-bool _mi_bitmap_claim(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx, bool* any_zero);
++mi_decl_internal bool _mi_bitmap_claim(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx, bool* any_zero);
+ 
+-bool _mi_bitmap_is_claimed(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
+-bool _mi_bitmap_is_any_claimed(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
++mi_decl_internal bool _mi_bitmap_is_claimed(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
++mi_decl_internal bool _mi_bitmap_is_any_claimed(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
+ 
+ 
+ //--------------------------------------------------------------------------
+@@ -105,17 +105,17 @@ bool _mi_bitmap_is_any_claimed(mi_bitmap_t bitmap, size_t bitmap_fields, size_t
+ 
+ // Find `count` bits of zeros and set them to 1 atomically; returns `true` on success.
+ // Starts at idx, and wraps around to search in all `bitmap_fields` fields.
+-bool _mi_bitmap_try_find_from_claim_across(mi_bitmap_t bitmap, const size_t bitmap_fields, const size_t start_field_idx, const size_t count, mi_bitmap_index_t* bitmap_idx);
++mi_decl_internal bool _mi_bitmap_try_find_from_claim_across(mi_bitmap_t bitmap, const size_t bitmap_fields, const size_t start_field_idx, const size_t count, mi_bitmap_index_t* bitmap_idx);
+ 
+ // Set `count` bits at `bitmap_idx` to 0 atomically
+ // Returns `true` if all `count` bits were 1 previously.
+-bool _mi_bitmap_unclaim_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
++mi_decl_internal bool _mi_bitmap_unclaim_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
+ 
+ // Set `count` bits at `bitmap_idx` to 1 atomically
+ // Returns `true` if all `count` bits were 0 previously. `any_zero` is `true` if there was at least one zero bit.
+-bool _mi_bitmap_claim_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx, bool* pany_zero, size_t* already_set);
++mi_decl_internal bool _mi_bitmap_claim_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx, bool* pany_zero, size_t* already_set);
+ 
+-bool _mi_bitmap_is_claimed_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx, size_t* already_set);
+-bool _mi_bitmap_is_any_claimed_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
++mi_decl_internal bool _mi_bitmap_is_claimed_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx, size_t* already_set);
++mi_decl_internal bool _mi_bitmap_is_any_claimed_across(mi_bitmap_t bitmap, size_t bitmap_fields, size_t count, mi_bitmap_index_t bitmap_idx);
+ 
+ #endif
+diff --git a/mimalloc/src/init.c b/mimalloc/src/init.c
+index 07fa350..7db5357 100644
+--- a/mimalloc/src/init.c
++++ b/mimalloc/src/init.c
+@@ -13,6 +13,9 @@ terms of the MIT license. A copy of the license can be found in the file
+ 
+ 
+ // Empty page used to initialize the small free pages array
++#ifdef MI_LIBC_BUILD
++static
++#endif
+ const mi_page_t _mi_page_empty = {
+   0,
+   false, false, false, false,
+@@ -150,7 +153,9 @@ mi_threadid_t _mi_thread_id(void) mi_attr_noexcept {
+ }
+ 
+ // the thread-local default heap for allocation
++#ifndef MI_LIBC_BUILD
+ mi_decl_thread mi_heap_t* _mi_heap_default = (mi_heap_t*)&_mi_heap_empty;
++#endif
+ 
+ extern mi_decl_hidden mi_heap_t _mi_heap_main;
+ 
+@@ -183,8 +188,14 @@ mi_decl_cache_align mi_heap_t _mi_heap_main = {
+   MI_PAGE_QUEUES_EMPTY
+ };
+ 
++#ifdef MI_LIBC_BUILD
++static
++#endif
+ bool _mi_process_is_initialized = false;  // set to `true` in `mi_process_init`.
+ 
++#ifdef MI_LIBC_BUILD
++static
++#endif
+ mi_stats_t _mi_stats_main = { sizeof(mi_stats_t), MI_STAT_VERSION, MI_STATS_NULL };
+ 
+ #if MI_GUARDED
+@@ -553,6 +564,9 @@ void _mi_heap_set_default_direct(mi_heap_t* heap)  {
+   *mi_prim_tls_pthread_heap_slot() = heap;
+   #elif defined(MI_TLS_PTHREAD)
+   // we use _mi_heap_default_key
++  #elif defined(MI_LIBC_BUILD)
++  // chimera musl
++  __pthread_self()->malloc_tls = heap;
+   #else
+   _mi_heap_default = heap;
+   #endif
+@@ -584,7 +598,7 @@ mi_decl_nodiscard bool mi_is_redirected(void) mi_attr_noexcept {
+ // Called once by the process loader from `src/prim/prim.c`
+ void _mi_auto_process_init(void) {
+   mi_heap_main_init();
+-  #if defined(__APPLE__) || defined(MI_TLS_RECURSE_GUARD)
++  #if !defined(MI_LIBC_BUILD) && (defined(__APPLE__) || defined(MI_TLS_RECURSE_GUARD))
+   volatile mi_heap_t* dummy = _mi_heap_default; // access TLS to allocate it before setting tls_initialized to true;
+   if (dummy == NULL) return;                    // use dummy or otherwise the access may get optimized away (issue #697)
+   #endif
+diff --git a/mimalloc/src/options.c b/mimalloc/src/options.c
+index 0a3a68f..c2b7535 100644
+--- a/mimalloc/src/options.c
++++ b/mimalloc/src/options.c
+@@ -419,6 +419,7 @@ static void mi_add_stderr_output(void) {
+ static _Atomic(size_t) error_count;   // = 0;  // when >= max_error_count stop emitting errors
+ static _Atomic(size_t) warning_count; // = 0;  // when >= max_warning_count stop emitting warnings
+ 
++#ifndef MI_LIBC_BUILD
+ // When overriding malloc, we may recurse into mi_vfprintf if an allocation
+ // inside the C runtime causes another message.
+ // In some cases (like on macOS) the loader already allocates which
+@@ -439,6 +440,13 @@ static mi_decl_noinline bool mi_recurse_enter_prim(void) {
+ static mi_decl_noinline void mi_recurse_exit_prim(void) {
+   recurse = false;
+ }
++#else
++// We don't really care because from a libc, we cannot override
++// the output functions (so there is no chance of recursive alloc)
++// and we get to avoid a thread-local thing this way
++static bool mi_recurse_enter_prim(void) { return true; }
++static void mi_recurse_exit_prim(void) {}
++#endif
+ 
+ static bool mi_recurse_enter(void) {
+   #if defined(__APPLE__) || defined(__ANDROID__) || defined(MI_TLS_RECURSE_GUARD)
+diff --git a/mimalloc/src/os.c b/mimalloc/src/os.c
+index 482bca6..2565ab3 100644
+--- a/mimalloc/src/os.c
++++ b/mimalloc/src/os.c
+@@ -736,6 +736,9 @@ static void mi_os_free_huge_os_pages(void* p, size_t size) {
+ Support NUMA aware allocation
+ -----------------------------------------------------------------------------*/
+ 
++#ifdef MI_LIBC_BUILD
++static
++#endif
+ static _Atomic(size_t) mi_numa_node_count; // = 0   // cache the node count
+ 
+ int _mi_os_numa_node_count(void) {
+diff --git a/mimalloc/src/page.c b/mimalloc/src/page.c
+index b7a6145..21b6799 100644
+--- a/mimalloc/src/page.c
++++ b/mimalloc/src/page.c
+@@ -132,7 +132,7 @@ static bool mi_page_is_valid_init(mi_page_t* page) {
+   return true;
+ }
+ 
+-extern mi_decl_hidden bool _mi_process_is_initialized;             // has mi_process_init been called?
++mi_decl_internal bool _mi_process_is_initialized;             // has mi_process_init been called?
+ 
+ bool _mi_page_is_valid(mi_page_t* page) {
+   mi_assert_internal(mi_page_is_valid_init(page));
+@@ -1005,6 +1005,7 @@ static mi_page_t* mi_find_page(mi_heap_t* heap, size_t size, size_t huge_alignme
+   if mi_unlikely(req_size > (MI_MEDIUM_OBJ_SIZE_MAX - MI_PADDING_SIZE) || huge_alignment > 0) {
+     if mi_unlikely(req_size > MI_MAX_ALLOC_SIZE) {
+       _mi_error_message(EOVERFLOW, "allocation request is too large (%zu bytes)\n", req_size);
++      errno = ENOMEM;
+       return NULL;
+     }
+     else {
+@@ -1063,6 +1064,7 @@ void* _mi_malloc_generic(mi_heap_t* heap, size_t size, bool zero, size_t huge_al
+   if mi_unlikely(page == NULL) { // out of memory
+     const size_t req_size = size - MI_PADDING_SIZE;  // correct for padding_size in case of an overflow on `size`
+     _mi_error_message(ENOMEM, "unable to allocate memory (%zu bytes)\n", req_size);
++    errno = ENOMEM;
+     return NULL;
+   }
+ 
+diff --git a/mimalloc/src/prim/unix/prim.c b/mimalloc/src/prim/unix/prim.c
+index d48b505..3af7b28 100644
+--- a/mimalloc/src/prim/unix/prim.c
++++ b/mimalloc/src/prim/unix/prim.c
+@@ -231,7 +231,8 @@ static void* unix_mmap_prim_aligned(void* addr, size_t size, size_t try_alignmen
+     // fall back to regular mmap
+   }
+   #endif
+-  #if (MI_INTPTR_SIZE >= 8) && !defined(MAP_ALIGNED)
++  // we cannot do this for our libc allocator as it results in early map with range that conflicts with asan
++  #if (MI_INTPTR_SIZE >= 8) && !defined(MAP_ALIGNED) && !defined(MI_LIBC_BUILD)
+   // on 64-bit systems, use the virtual address area after 2TiB for 4MiB aligned allocations
+   if (addr == NULL) {
+     void* hint = _mi_os_get_aligned_hint(try_alignment, size);
+@@ -920,7 +921,7 @@ bool _mi_prim_random_buf(void* buf, size_t buf_len) {
+ // Thread init/done
+ //----------------------------------------------------------------
+ 
+-#if MI_USE_PTHREADS
++#if MI_USE_PTHREADS && !defined(MI_LIBC_BUILD)
+ 
+ // use pthread local storage keys to detect thread ending
+ // (and used with MI_TLS_PTHREADS for the default heap)
+-- 
+2.56.1
+

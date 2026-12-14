@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../build"
+mkdir -p trialroot
+bwrap --unshare-all --uid 0 --gid 0 --ro-bind "$PWD/bootstrap" / --ro-bind "$PWD/payload" /media --bind "$PWD/trialroot" /mnt --ro-bind "$PWD/bin/apk" /usr/bin/apk --proc /proc --dev /dev --ro-bind /sys /sys --dev /mnt/dev --proc /mnt/proc --ro-bind /sys /mnt/sys --tmpfs /tmp --setenv PATH /usr/bin --setenv HOME /root --cap-add CAP_SYS_CHROOT /bin/sh -exc '
+mkdir -p /mnt/etc/apk/keys
+cp /media/keys/*.pub /mnt/etc/apk/keys
+echo "v3 /media/repo" > /mnt/etc/apk/g15.list
+apk --root /mnt --arch x86_64 --no-network --no-cache --repositories-file /mnt/etc/apk/g15.list --initdb add $(cat /media/world)
+'

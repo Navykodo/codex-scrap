@@ -1,0 +1,7 @@
+type = process
+command = /usr/lib/rtkit-daemon
+smooth-recovery = true
+ready-notification = pipevar:RTKIT_DAEMON_READY_FD
+depends-on: dbus
+waits-for: polkitd
+before: login.target

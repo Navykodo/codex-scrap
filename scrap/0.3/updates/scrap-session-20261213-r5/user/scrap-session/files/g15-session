@@ -1,0 +1,27 @@
+#!/bin/sh
+export PATH=/usr/bin:/bin
+umask 077
+exec >>"$XDG_RUNTIME_DIR/g15-session.log" 2>&1
+dbus-update-activation-environment LANG WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE GDK_BACKEND
+fcitx5 -d
+mako &
+/usr/lib/polkit-mate-authentication-agent-1 &
+# Skip the password lock on the temporary passwordless login.
+if [ ! -e /opt/g15/live ]; then
+    swayidle -w before-sleep 'swaylock -f -c 172128' &
+fi
+# Filter optional buttons when the corresponding program has been removed.
+bar="$XDG_RUNTIME_DIR/scrap-bar.yml"
+{
+    while IFS= read -r line; do
+        case "$line" in
+            *'g15-menu codex'*) [ -x /usr/bin/codex ] && [ -x /usr/bin/g15-codex ] || continue ;;
+            *'g15-menu proxy'*) [ -x /usr/bin/mihomo ] && [ -x /usr/bin/g15-proxy ] || continue ;;
+            *'g15-menu browser'*) [ -x /usr/bin/firefox ] || continue ;;
+        esac
+        printf '%s\n' "$line"
+    done </usr/share/g15/bar.yml
+} >"$bar"
+yambar -c "$bar" &
+if [ -e /opt/g15/live ]; then exec foot g15-help --start; fi
+exec foot

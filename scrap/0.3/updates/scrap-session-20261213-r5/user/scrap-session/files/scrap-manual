@@ -1,0 +1,3 @@
+#!/bin/sh
+export LESSCHARSET=utf-8
+exec less /usr/share/g15/MANUAL.zh-CN.md

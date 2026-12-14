@@ -1,0 +1,20 @@
+#!/bin/bash
+# Rebuild a copy of scrap-session offline and leave the production tree unchanged.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+p=build/desktop/user/scrap-session
+pkg=build/desktop/packages/user/x86_64
+work=build/test/rebuild
+mkdir -p "$work"
+cp "$pkg/scrap-session-20261213-r3.apk" "$work/"
+diff --exclude=__pycache__ -qr src/ports/user/scrap-session "$p"
+trap 'rsync -a --delete src/ports/user/scrap-session/ "$p/"' EXIT
+sed -i 's/^pkgrel = 3$/pkgrel = 4/' "$p/template.py"
+sed -i 's/^step=5$/step=2/' "$p/files/g15-menu"
+rm -rf -- "$work/repo"
+mkdir -p "$work/repo"
+cp -a build/inputs/. "$work/repo/"
+cp -aln build/pkg/zstd-progs-1.6.0-r0.apk "$work/repo/main/x86_64/"
+unshare --user --map-current-user --net src/appcb -N -R "$PWD/$work/repo" -f pkg user/scrap-session
+cp "$work/repo/user/x86_64/scrap-session-20261213-r4.apk" "$work/"
+build/bin/apk --keys-dir "$PWD/build/payload/keys" verify "$work"/*.apk

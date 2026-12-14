@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for s in src/ports/user/*/files/g15-*; do sh -n "$s"; done
+for p in src/ports/user/*; do
+    rsync -a --delete "$p/" "build/desktop/user/$(basename "$p")/"
+done
+src/appcb -f pkg user/g15-profile user/scrap-session user/scrap-proxy user/scrap-remote user/scrap-codex

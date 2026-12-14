@@ -1,0 +1,66 @@
+#!/bin/sh
+# Passive PCI, USB, block and driver inventory. No serial numbers or network access.
+set -u
+model=$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo unknown)
+echo "Machine: $model     Kernel: $(uname -r)"
+case "$model" in *'G15 5511'*) ;; *) echo 'CHECK  Not identified as Dell G15 5511. Hardware support may differ.' ;; esac
+printf '%-12s %-11s %-12s %s\n' 'Device' 'PCI ID' 'Driver' 'Check'
+intel=0; nvidia=0; disk=0; lan=0; wifi=0; audio=0
+for bus in /sys/bus/pci/devices/*; do
+    [ -r "$bus/class" ] || continue
+    class=$(cat "$bus/class")
+    v=$(cat "$bus/vendor"); d=$(cat "$bus/device"); id=${v#0x}:${d#0x}
+    status=OK
+    case "$class" in
+        0x03*) case "$id" in
+            8086:9a*|8086:9b*) what='Intel UHD'; intel=1 ;;
+            10de:2520|10de:2560|10de:2523|10de:252c) what='RTX 3060'; nvidia=1 ;;
+            10de:*) what=NVIDIA; nvidia=1; status='CHECK GPU ID' ;;
+            *) what=Graphics; status='CHECK GPU ID' ;;
+        esac ;;
+        0x0200*) what=Ethernet; lan=1; [ "$id" = 10ec:2600 ] || status='CHECK expected Killer E2600' ;;
+        0x0280*) what=Wi-Fi; wifi=1; case "$id" in 8086:43f0|8086:a0f0|8086:06f0|8086:02f0) ;; *) status='CHECK Wi-Fi variant' ;; esac ;;
+        0x0108*) what=NVMe; disk=1 ;;
+        0x0104*) what='RAID/VMD' ;;
+        0x04*) what=Audio; audio=1 ;;
+        0x0c03*) what=USB ;;
+        *) continue ;;
+    esac
+    name=none
+    if [ -L "$bus/driver" ]; then driver=$(readlink "$bus/driver"); name=${driver##*/}; else status='CHECK no bound driver'; fi
+    printf '%-12s %-11s %-12s %s\n' "$what" "$id" "$name" "$status"
+done
+if [ "$intel" -eq 0 ]; then
+    if [ "$nvidia" -eq 1 ]; then echo 'INFO   Discrete graphics only. Intel UHD hidden in direct GPU mode.'
+    else echo 'CHECK  No Intel graphics detected.'; fi
+fi
+[ "$nvidia" -eq 1 ] || echo 'CHECK  RTX 3060 not seen.'
+[ "$disk" -eq 1 ] || echo 'CHECK  No NVMe controller found.'
+[ "$lan" -eq 1 ] || echo 'CHECK  No onboard Ethernet found.'
+[ "$wifi" -eq 1 ] || echo 'CHECK  No wireless PCI controller found.'
+[ "$audio" -eq 1 ] || echo 'CHECK  No audio controller found.'
+for port in /sys/bus/usb/devices/*; do
+    [ -r "$port/idVendor" ] || continue
+    vendor=$(cat "$port/idVendor")
+    [ "$vendor" != 1d6b ] || continue
+    printf 'USB          %s:%s ' "$vendor" "$(cat "$port/idProduct")"
+    for iface in "$port":*; do
+        [ -L "$iface/driver" ] || continue
+        driver=$(readlink "$iface/driver"); printf ' %s' "${driver##*/}"
+    done | awk '{ for(i=1;i<=NF;i++) if(!seen[$i]++) printf " %s",$i }'
+    echo
+done
+if [ -e /dev/nvme0n1 ] || ls /dev/nvme*n* >/dev/null 2>&1; then
+    lsblk -d -o NAME,SIZE,MODEL | awk 'NR==1 || /^nvme/'
+else
+    echo 'CHECK  No NVMe disk visible. Do not change storage mode on a working OS.'
+fi
+printf 'Network: '; ls /sys/class/net | tr '\n' ' '; echo
+printf 'DRM: '; ls /sys/class/drm 2>/dev/null | grep -E '^(card[0-9]+|renderD[0-9]+)$' | tr '\n' ' '; echo
+[ -e /dev/snd/controlC0 ] || echo 'CHECK  No sound card yet.'
+if ! ls -d /sys/class/net/*/wireless >/dev/null 2>&1; then echo 'CHECK  No wireless interface yet.'; fi
+[ -d /sys/class/bluetooth/hci0 ] || echo 'CHECK  No Bluetooth adapter yet.'
+if [ "$(id -u)" = 0 ]; then
+    dmesg | grep -Ei '(firmware.*(failed|missing|not found)|no suitable firmware|Direct firmware load .*failed|failed to load.*(ucode|firmware))' | tail -8 || :
+elif [ -r /run/g15-firmware.log ]; then cat /run/g15-firmware.log; fi
+echo 'Driver binding does not test Wi-Fi, audio, ports or suspend.'

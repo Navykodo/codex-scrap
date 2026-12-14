@@ -1,0 +1,3 @@
+patch:
+  "schema_list/@before 0":
+    schema: luna_pinyin_simp

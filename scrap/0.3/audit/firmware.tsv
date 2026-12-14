@@ -1,0 +1,27 @@
+01776378d20304f31f4479bed7e67b76836a88eee5edb92354b25ca822751d56  i915/tgl_huc.bin.zst  Tiger Lake graphics if hybrid mode is enabled
+186b278ec07857f0f2bb2485a9db6b76f4102b26f1c3ee94a166f3da9793e33e  nvidia/ga106/gsp/gsp-570.144.bin.zst  GA106M Nouveau
+189cb834d7fcea6b14e35f5dcb5b5906b259781cf5f55cebb3ef16756f3e88f2  intel/ibt-19-0-4.ddc.zst  Bluetooth 8087:0026, Intel 19-0-4
+1de7ff7ed56bcb2ccaa4d1d649a70a45491cd3f0c610ee4792cd47d6da6ec4e5  nvidia/ga106/gr/NET_img.bin.zst  GA106M Nouveau
+1ecc50ab44f079071dcfdc7f6b3c851ad4db20c6572f532a534583b4e0a2be68  nvidia/ga106/sec2/image.bin.zst  GA106M Nouveau
+20b65b22457c835ed7d71b30c0ddcf9665cdbbe1ffe307e7ce69fa7fb9066336  intel-ucode/06-8d-01  Tiger Lake-H CPUID 806d1
+2753d3cdf7606f1ee6a8646c54057046511cb4458549d9952713727dac0d3434  nvidia/ga106/gsp/booter_unload-570.144.bin.zst  GA106M Nouveau
+32342fc230e4c40b9465a4b749b358b133abd5fa70e58a3c15ccdd181e900a0a  nvidia/ga106/gsp/booter_load-570.144.bin.zst  GA106M Nouveau
+3992d5e4514c381c1053a97f2af4c7a3d5bf17374e7d75f09e7bf14dc262b2c6  nvidia/ga106/acr/ucode_unload.bin.zst  GA106M Nouveau
+4028755ce4399644e7b802a335e04d97cf89734d37f9436cf1c893509b0d5b0a  i915/tgl_dmc_ver2_12.bin.zst  Tiger Lake graphics if hybrid mode is enabled
+48cb17fe491a4a7eecf7d8dc48e13e2eeea24b9bb918d1d39e95c29207b52357  nvidia/ga106/sec2/sig.bin.zst  GA106M Nouveau
+5c2367bdbac45e891e8b8bd75c92f48edea72b4c94b27cc60188037ebecd2e84  i915/tgl_guc_70.bin.zst  Tiger Lake graphics if hybrid mode is enabled
+62ee8e74425710efb7f7df0388f8d8506dab5b5bb3ad855ea6c7be5a921a8335  nvidia/ga106/nvdec/scrubber.bin.zst  GA106M Nouveau
+638eae8b152611da7b6e214a5cf723f3b130036d1724d73d33dbc6e7c75ce6cb  nvidia/ga106/gr/gpccs_bl.bin.zst  GA106M Nouveau
+7577ece3ee4dda251aef79d4acee0c75828e0895f9eb637a09a8852a876868b3  nvidia/ga106/gr/gpccs_sig.bin.zst  GA106M Nouveau
+7896ab52853e64d063f5e897011d200c2944732d75a96787667454fe2f443c53  intel/sof-tplg/sof-hda-generic-2ch.tplg  Tiger Lake-H SOF, Realtek ALC3254, two DMICs
+89f5e58f7e7e2d71078f65007a23e01ebb290fd8bc9af44a6afdaefb0fdb9e07  nvidia/ga106/gsp/bootloader-570.144.bin.zst  GA106M Nouveau
+8a1a62ed5ad7fd9540a2462a907b5f9754e31d716aa0cdb529515684e9f1846e  nvidia/ga106/acr/ucode_ahesasc.bin.zst  GA106M Nouveau
+8bae9e3d196210c78a3aca2d9a4d54a485761ad346426ab7d9f3571049376869  nvidia/ga106/gr/fecs_sig.bin.zst  GA106M Nouveau
+8c5ccea82ff1421d5a3d271628e07241589b12e802c9b0d05930205c0ea47dd0  nvidia/ga106/gr/fecs_bl.bin.zst  GA106M Nouveau
+8ee7f2b359746645fb477e3ee3b603ef5d9c551afc3f41593713639aa4b9979e  nvidia/ga106/sec2/desc.bin.zst  GA106M Nouveau
+a6828cf6164580cca8b8fefd2c73e1d3f40c40e6ae48acd7845357a53c947e56  nvidia/ga106/sec2/hs_bl_sig.bin.zst  GA106M Nouveau
+abdf8ae42c49bc84b4bb43f7015827026a1e8f65cdb4ce4d0f60eb1c2a4dd7f8  intel/ibt-19-0-4.sfi.zst  Bluetooth 8087:0026, Intel 19-0-4
+b8b29bd4255c554c682307b8f122758242df12348b775669c9fbfb4342c7c8d5  iwlwifi-QuZ-a0-hr-b0-77.ucode.zst  Intel AX201 8086:43f0, RF HR B5
+b9be9b8c542cb042b777438410aa169ed9b39bdc30c70edbfec41cd23ee80528  intel/sof/sof-tgl-h.ri  Tiger Lake-H SOF, Realtek ALC3254, two DMICs
+c47cb34b0a3b9ac394dffff1be48c0f9365f354d354ccdc030e7755134307f25  rtl_nic/rtl8168h-2.fw.zst  Killer E2600 XID 541, RTL8168h MAC VER 46
+e93990859fd3475ed5cbe12e4aa13aeb86199144e26a3fa8b08887736558e8e8  nvidia/ga106/acr/ucode_asb.bin.zst  GA106M Nouveau

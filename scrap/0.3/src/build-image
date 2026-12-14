@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu -o pipefail
+cd "$(dirname "$0")/.."
+for s in src/live/{init,account,deploy,g15-install} src/ports/user/*/files/g15-* src/ports/user/scrap-session/files/scrap-manual; do sh -n "$s"; done
+mkdir -p release/audit release/tests build/logs build/test
+python3 src/repo.py
+src/mkram
+src/mkiso
+python3 src/audit.py
+python3 src/checkiso.py | tee release/audit/boot-checks.txt
+(cd release; sha256sum -c SCRAP-G15-5511-v0.3-x86_64.iso.sha256)

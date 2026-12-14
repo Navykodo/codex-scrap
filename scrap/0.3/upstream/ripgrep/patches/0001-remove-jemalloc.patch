@@ -1,0 +1,67 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 1d0b148..3226ea9 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -417,7 +417,6 @@ dependencies = [
+  "serde_json",
+  "termcolor",
+  "textwrap",
+- "tikv-jemallocator",
+  "walkdir",
+ ]
+ 
+@@ -522,26 +521,6 @@ version = "0.16.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "6ecfad6c3abc80a577f2b91c1e412ee57e7a060d430b553c1b0c940974ebcd49"
+ 
+-[[package]]
+-name = "tikv-jemalloc-sys"
+-version = "0.7.1+5.3.1-0-g81034ce1f1373e37dc865038e1bc8eeecf559ce8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1a2825c78386b4ae0314074867860ba9577875de945f05992c38815cbec327f0"
+-dependencies = [
+- "cc",
+- "libc",
+-]
+-
+-[[package]]
+-name = "tikv-jemallocator"
+-version = "0.7.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "249f09e49ab1609436f34c776e84231bead18d6a955f119f939bdc1d847561bd"
+-dependencies = [
+- "libc",
+- "tikv-jemalloc-sys",
+-]
+-
+ [[package]]
+ name = "unicode-ident"
+ version = "1.0.27"
+diff --git a/Cargo.toml b/Cargo.toml
+index 7be40e6..4da15c6 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -62,9 +62,6 @@ serde_json = "1.0.23"
+ termcolor = "1.4.0"
+ textwrap = { version = "0.16.0", default-features = false }
+ 
+-[target.'cfg(all(target_env = "musl", target_pointer_width = "64"))'.dependencies.tikv-jemallocator]
+-version = "0.7.0"
+-
+ [dev-dependencies]
+ serde = "1.0.77"
+ serde_derive = "1.0.77"
+diff --git a/crates/core/main.rs b/crates/core/main.rs
+index 5313227..51d0837 100644
+--- a/crates/core/main.rs
++++ b/crates/core/main.rs
+@@ -35,9 +35,6 @@ mod search;
+ //
+ // Moreover, we only do this on 64-bit systems since jemalloc doesn't support
+ // i686.
+-#[cfg(all(target_env = "musl", target_pointer_width = "64"))]
+-#[global_allocator]
+-static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+ 
+ /// Then, as it was, then again it will be.
+ fn main() -> ExitCode {

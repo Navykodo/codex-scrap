@@ -1,0 +1,42 @@
+#!/bin/sh
+export PATH=/usr/bin:/bin HOME=/root
+umask 022
+mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
+rescue() {
+    echo
+    echo 'Live startup failed. Details in /new/var/log/g15-live.log'
+    tail -n 18 /new/var/log/g15-live.log 2>/dev/null
+    exec /bin/sh
+}
+start_live() {
+    set -e
+    mount -t proc proc /proc
+    mount -t sysfs sysfs /sys
+    mount -t tmpfs -o mode=0755,size=75% tmpfs /new
+    mkdir -p /new/var/log /new/proc /new/dev /new/sys /new/run /new/opt
+    echo 'SCRAP 0.3 / Dell G15 5511 / live system'
+    echo '[1/3] Preparing the signed package repository in RAM...'
+    cp -R /payload /new/opt/g15
+    mount --bind /dev /new/dev
+    mount --bind /proc /new/proc
+    mount --bind /sys /new/sys
+    echo '[2/3] Verifying and unpacking the workstation. This may take a minute...'
+    /payload/deploy /new /new/opt/g15 >/new/var/log/g15-live.log 2>&1
+    echo '[3/3] Creating the temporary live account...'
+    /payload/account /new live >>/new/var/log/g15-live.log 2>&1
+    touch /new/opt/g15/live
+    ln -s /opt/g15/g15-install /new/usr/bin/g15-install
+    printf '\npermit nopass live\n' >> /new/etc/doas.conf
+    echo 'GETTY_ARGS="--autologin live --noclear"' >/new/etc/default/agetty-tty1
+    if grep -qw 'g15serial' /proc/cmdline; then
+        echo 'GETTY_ARGS="--autologin live --noclear -L"' >/new/etc/default/agetty-ttyS0
+    fi
+    echo 'scrap-live' >/new/etc/hostname
+    mkdir -p /new/etc/dinit
+    echo 'dinit_early_root_remount=rw,rshared' >/new/etc/dinit/init
+    umount /new/sys /new/proc /new/dev
+}
+(start_live)
+[ "$?" = 0 ] || rescue
+exec switch_root /new /usr/bin/init

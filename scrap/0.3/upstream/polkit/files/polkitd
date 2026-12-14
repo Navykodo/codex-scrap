@@ -1,0 +1,7 @@
+type = process
+command = /usr/lib/polkit-1/polkitd --no-debug
+smooth-recovery = true
+ready-notification = pipevar:POLKITD_READY_FD
+depends-on: local.target
+depends-on: dbus
+before: login.target

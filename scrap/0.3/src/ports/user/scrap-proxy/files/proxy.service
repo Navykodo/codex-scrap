@@ -1,0 +1,12 @@
+type = process
+command = /usr/bin/mihomo -d /var/lib/g15-mihomo -f /var/lib/g15-mihomo/config.yaml
+working-dir = /var/lib/g15-mihomo
+run-as = _g15proxy
+capabilities = ^CAP_NET_ADMIN
+restart = on-failure
+restart-delay = 8
+restart-limit-count = 3
+restart-limit-interval = 60
+depends-on: local.target
+depends-on: network.target
+options: no-new-privs

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Service data are private to _g15proxy. Never run user-supplied scripts as root.
+set -eu
+export PATH=/usr/bin:/bin LC_ALL=C
+svc=g15-mihomo
+link=/etc/dinit.d/boot.d/$svc
+case "${1:-status}" in
+    status)
+        if ip link show Meta >/dev/null 2>&1 && ss -lntH | grep -Fq '127.0.0.1:7897 '; then echo 'Mihomo is listening on 127.0.0.1:7897'
+        else echo 'Mihomo is off. Use g15-proxy on to start it.'; fi
+        exit ;;
+    on|off) [ "$(id -u)" = 0 ] || exec doas /usr/bin/g15-proxy "$1" ;;
+    *) echo 'Usage: g15-proxy [status|on|off]' >&2; exit 2 ;;
+esac
+if [ "$1" = off ]; then
+    [ ! -L "$link" ] || unlink "$link"
+    dinitctl stop "$svc"
+    exit
+fi
+modprobe tun
+dinitctl start "$svc"
+i=0
+until ip link show Meta >/dev/null 2>&1 && ss -lntH | grep -Fq '127.0.0.1:7897 '; do
+    i=$((i + 1))
+    if [ "$i" -gt 10 ]; then
+        dinitctl stop "$svc" || :
+        echo 'Mihomo did not bring up both the TUN device and local port. Check the network, then run g15-proxy on.'  >&2
+        exit 1
+    fi
+    sleep 1
+done
+[ -L "$link" ] || ln -s "/usr/lib/dinit.d/$svc" "$link"
+echo 'Mihomo enabled. Local proxy 127.0.0.1:7897.'

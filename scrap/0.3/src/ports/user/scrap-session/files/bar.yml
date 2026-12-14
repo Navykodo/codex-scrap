@@ -1,0 +1,50 @@
+bar:
+  height: 36
+  location: top
+  background: 171d21ff
+  foreground: e9eef0ff
+  font: Noto Sans CJK SC:pixelsize=15,DejaVu Sans:pixelsize=15
+  margin: 8
+  spacing: 0
+  left:
+    - label:
+        content:
+          - string: {text: "  SCRAP  应用  ", foreground: f7bd54ff, on-click: fuzzel}
+          - string: {text: "  终端  ", on-click: foot}
+          - string: {text: "  文件  ", on-click: g15-menu files}
+          - string: {text: "  浏览器  ", on-click: g15-menu browser}
+          - string: {text: "  Codex  ", foreground: 92e3cdff, on-click: g15-menu codex}
+  center:
+    - clock:
+        date-format: "%m/%d"
+        content: {string: {text: "{date}  {time}", on-click: foot g15-help}}
+  right:
+    - script:
+        path: /usr/bin/g15-bar
+        poll-interval: 5000
+        content:
+          - string: {text: "  {wifi}  ", on-click: g15-menu wifi}
+          - string: {text: "  {proxy}  ", on-click: g15-menu proxy, foreground: 92e3cdff}
+          - string: {text: "  {power}  ", on-click: g15-menu power}
+    - label:
+        content:
+          string:
+            text: "  声音 "
+            on-click: &volume
+              left: g15-menu audio
+              right: g15-menu mute
+              wheel-up: g15-menu louder
+              wheel-down: g15-menu quieter
+    - pipewire:
+        content:
+          map:
+            conditions:
+              type == "sink":
+                map:
+                  conditions:
+                    muted: {string: {text: "静音  ", foreground: f7bd54ff, on-click: *volume}}
+                  default: {string: {text: "{cubic_volume}%  ", on-click: *volume}}
+    - label:
+        content:
+          - string: {text: "  帮助  ", on-click: foot g15-help}
+          - string: {text: "  电源  ", foreground: f7bd54ff, on-click: g15-menu power}

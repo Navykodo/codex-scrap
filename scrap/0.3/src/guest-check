@@ -1,0 +1,103 @@
+#!/bin/sh
+# Disposable QEMU guest, as the normal user inside the graphical session.
+set -eu
+export LC_ALL=C.UTF-8
+[ "$(id -u)" -ne 0 ] && [ -n "$WAYLAND_DISPLAY" ]
+t=$(mktemp -d)
+cd "$t"
+progress=begin
+trap 'echo "SCRAP STOP $progress"' EXIT
+pass() { printf 'SCRAP OK %s\n' "$1"; }
+progress=offline
+git init -q
+printf '%s\n' '#include <stdio.h>' 'int main(void) {' '    int value = 40 + 2;' '    printf("%d\n", value);' '    return 0;' '}' > sample.c
+nvim --headless -u NONE -i NONE -c '%s/40 + 2/39 + 3/' -c wq sample.c >edit.log 2>&1
+rg -q -F '39 + 3' sample.c
+git add sample.c
+git -c user.email=test@example.invalid -c user.name=SCRAP commit -qm offline
+git cat-file -e HEAD:sample.c
+pass 'nvim rg git'
+progress=clang
+clang -g -O0 -fuse-ld=lld sample.c -o sample >build.log 2>&1
+[ "$(./sample)" = 42 ]
+file sample | grep -q ld-musl
+pass 'clang lld musl 42'
+progress=lldb
+lldb -b -o 'settings set target.disable-aslr false' -o 'b main' -o run -o next -o 'frame variable value' -o continue ./sample >lldb.log 2>&1
+grep -q 'stop reason = breakpoint' lldb.log
+grep -q 'value = 42' lldb.log
+grep -q 'exited with status = 0' lldb.log
+pass 'LLDB breakpoint variable=42 exit=0'
+progress=session
+for proc in dwl foot fcitx5 mako yambar wireplumber pipewire; do
+    progress="$proc"
+    pgrep -x "$proc" >/dev/null
+done
+progress=polkit
+pgrep -f '^/usr/lib/polkit-mate-authentication-agent-1' >/dev/null
+progress=desktop
+[ -s /usr/share/g15/MANUAL.zh-CN.md ]
+[ "$(grep -c '^## ' /usr/share/g15/MANUAL.zh-CN.md)" = 8 ]
+dinitctl --user list | grep -q 'pipewire'
+wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null
+if [ ! -e /opt/g15/live ]; then pgrep -x swayidle >/dev/null; fi
+pass 'dwl bar polkit fcitx5 audio manual'
+progress=clipboard
+printf '废铁 工程' | wl-copy
+[ "$(wl-paste -n)" = '废铁 工程' ]
+name='废铁 工程'
+mkdir "$name"
+cp sample.c "$name/测试.c"
+gio copy "$name/测试.c" "$name/副本.c"
+cmp "$name/测试.c" "$name/副本.c"
+ln -s 测试.c "$name/link"
+cmp "$name/link" sample.c
+pass 'Chinese clipboard and paths symlink'
+progress=trash
+f="$HOME/可恢复-$PPID-$$.txt"
+cp sample.c "$f"
+gio trash "$f"
+[ ! -e "$f" ]
+gio trash --restore "trash:///$(basename "$f")"
+cmp "$f" sample.c
+rm "$f"
+pass 'trash and restore'
+progress=mime
+gio mime inode/directory | head -1 | grep -q thunar.desktop
+# Do not edit the real user's defaults. The isolated test desktop entry records its path.
+mkdir -p "$t/config" "$t/data/applications"
+export XDG_CONFIG_HOME="$t/config" XDG_DATA_HOME="$t/data"
+printf '#!/bin/sh\nprintf "%%s" "$1" >"%s/opened"\n' "$t" >"$t/record"
+chmod +x "$t/record"
+printf '[Desktop Entry]\nName=SCRAP test\nType=Application\nExec=%s/record %%f\nMimeType=inode/directory;\n' "$t" > "$t/data/applications/record.desktop"
+gio mime inode/directory record.desktop >/dev/null
+g15-menu files
+sleep 1
+[ "$(cat "$t/opened")" = "$HOME" ]
+gio open "$t/$name"
+sleep 1
+[ "$(cat "$t/opened")" = "$t/$name" ]
+gio mime inode/directory thunar.desktop >/dev/null
+gio mime inode/directory | head -1 | grep -q thunar.desktop
+unset XDG_CONFIG_HOME XDG_DATA_HOME
+pass 'GIO default swap restore'
+progress=options
+if command -v codex >/dev/null; then
+    [ -s "$HOME/.codex/config.toml" ] && [ -s "$HOME/.codex/g15-models.json" ]
+    [ ! -e "$HOME/.codex/auth.json" ]
+    codex --version | grep -q '0.177.3'
+    codex features list > /dev/null 2>&1
+    g15-proxy | grep -q 'listening'
+    [ -r /etc/g15/host.pub ]
+    pass 'Codex version config proxy local port host identity'
+else
+    for p in codex mihomo sshd ssh g15-codex g15-proxy g15-remote; do
+        if command -v "$p" >/dev/null; then exit 1; fi
+    done
+    for p in "$HOME/.codex" /var/lib/g15-mihomo /etc/g15/host.pub /opt/g15/personal; do
+        [ ! -e "$p" ]
+    done
+    pass 'no personal settings or network add-ons'
+fi
+trap - EXIT
+pass 'COMPLETE'

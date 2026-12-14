@@ -1,0 +1,10 @@
+# Called by dhcpcd on an IPv4 lease change. Do not enable a stopped service.
+case "$reason" in
+    BOUND|REBOOT|REBIND|RENEW|EXPIRE|NOCARRIER|STOP|STATIC)
+        if [ -s /run/g15-remote/address ] && dinitctl is-started g15-remote >/dev/null 2>&1; then
+            if ! ip -4 -o addr show | grep -Fq " $(cat /run/g15-remote/address)/"; then
+                dinitctl --no-wait restart g15-remote >/dev/null 2>&1 || :
+            fi
+        fi
+        ;;
+esac

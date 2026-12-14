@@ -1,0 +1,57 @@
+#!/bin/sh
+# Dinit owns this session. No interactive shell is consumed by sshd.
+set -eu
+export PATH=/usr/bin:/bin LC_ALL=C
+[ "$(id -u)" = 0 ] || exit 1
+[ "$(cat /sys/class/dmi/id/product_name)" = "Dell G15 5511" ] || exit 0
+[ -r /etc/g15/login ] && [ -f /etc/g15/host ] || exit 0
+login=$(cat /etc/g15/login)
+echo "$login" | grep -Eq '^[a-z][a-z0-9]{0,29}$'
+[ "$(id -u "$login")" -ge 1000 ]
+[ -s /usr/share/g15/desktop.pub ]
+client=192.0.2.10
+umask 022
+mkdir -p /var/chroot/ssh /run/g15-remote
+chmod 755 /var/chroot/ssh
+rm -f /run/g15-remote/address
+while :; do
+    addr=$(ip -4 route get "$client" 2>/dev/null | awk '{for (i=1;i<NF;i++) if ($i=="src") {print $(i+1); exit}}')
+    case "$addr" in
+        192.0.2.10) ;;
+        192.0.2.*) break ;;
+    esac
+    sleep 4
+done
+umask 077
+conf=/run/g15-remote/sshd_config
+cat > "$conf" <<EOF
+AddressFamily inet
+Port 2222
+ListenAddress $addr
+HostKey /etc/g15/host
+PidFile /run/g15-remote/pid
+AllowUsers $login@$client
+AuthorizedKeysFile /usr/share/g15/desktop.pub
+UsePAM yes
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PermitRootLogin no
+HostbasedAuthentication no
+GSSAPIAuthentication no
+DisableForwarding yes
+PermitUserRC no
+PermitUserEnvironment no
+StrictModes yes
+LoginGraceTime 30
+ClientAliveInterval 60
+ClientAliveCountMax 3
+UseDNS no
+Subsystem sftp internal-sftp
+EOF
+/usr/bin/sshd -t -f "$conf"
+umask 022
+echo "$addr" > /run/g15-remote/address
+exec /usr/bin/sshd -D -e -f "$conf"

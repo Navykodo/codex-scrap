@@ -1,0 +1,15 @@
+#!/bin/bash
+# Run in a private copy of the build tree. Source packages must already have been built.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p build/{test,logs} release/{tests,audit}
+src/mkprofile
+python3 src/repo.py --plain
+src/mkram --plain
+src/build-image
+python3 src/firmware-check.py | tee release/audit/firmware-checks.txt
+python3 src/clients.py
+python3 src/sources.py
+python3 src/gather.py
+python3 src/catalog.py
+echo 'Re-run the VM tests on this image. Update the test record and run src/seal.'

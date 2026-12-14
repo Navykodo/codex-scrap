@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../build"
+case "$*" in
+    "") ram=ram; input=payload; dest=iso/live/initrd ;;
+    --plain) ram=plain-ram; input=plain-payload; dest=test/plain.initrd ;;
+    *) exit 2 ;;
+esac
+mkdir -p iso/live micro/kernel/x86/microcode test
+cp fw/usr/lib/firmware/intel-ucode/06-8d-01 micro/kernel/x86/microcode/GenuineIntel.bin
+rm -rf -- "$ram"
+mkdir -p "$ram/new" "$ram/payload"
+cp -a bootstrap/. "$ram/"
+cp inspect/usr/bin/{mount,umount} "$ram/usr/bin/"
+cp -L inspect/usr/lib/{libmount.so.1,libblkid.so.1} "$ram/usr/lib/"
+cp bin/apk "$ram/usr/bin/apk"
+cp -al "$input/." "$ram/payload/"
+cp ../src/live/init "$ram/init"
+if [ "$input" = payload ]; then
+    rm -rf -- proxy-check
+    mkdir proxy-check
+    bin/apk --keys-dir "$PWD/payload/keys" extract --no-chown --destination proxy-check payload/repo/x86_64/mihomo-*.apk
+    python3 ../src/personal.py
+else
+    [ ! -e "$ram/payload/personal" ]
+fi
+cp ../src/live/{deploy,account,g15-install,README.zh-CN.md} "$ram/payload/"
+if find "$ram" -name '*.rsa' -o -name '*.key' | grep .; then echo 'Unexpected private file' >&2; exit 1; fi
+bwrap --unshare-all --ro-bind "$PWD/$ram" / --dev /dev --proc /proc --setenv PATH /usr/bin /bin/sh -c '
+    set -e
+    mount -V
+    apk --version
+    for i in /init /payload/deploy /payload/account /payload/g15-install; do sh -n "$i"; done'
+# Signed APKs are already compressed.
+umask 077
+for d in micro "$ram"; do
+    (cd "$d"; find . -print0 | LC_ALL=C sort -z | cpio --quiet -0 -o -H newc --owner=0:0)
+done >"$dest.next"
+mv "$dest.next" "$dest"
+ls -lh "$dest"

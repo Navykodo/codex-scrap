@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../build/rust"
+export PATH="$PWD/../bin:$PATH"
+exec ./cbuild -G -L -j 8 "$@"

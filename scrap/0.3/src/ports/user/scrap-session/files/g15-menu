@@ -1,0 +1,62 @@
+#!/bin/sh
+# One action per command. All volume buttons and scroll wheels come here.
+set -eu
+step=5
+choose() { fuzzel --dmenu --prompt="$1   " --width=35 --lines=8; }
+warn() { notify-send SCRAP "$1" || :; }
+case "${1:-}" in
+    files) gio open "$HOME" || warn '找不到文件管理器，请检查目录的默认应用。' ;;
+    browser) exec firefox ;;
+    wifi) exec iwmenu -l fuzzel -i xdg ;;
+    louder) exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ "$step%+" ;;
+    quieter) exec wpctl set-volume @DEFAULT_AUDIO_SINK@ "$step%-" ;;
+    mute) exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    mic) exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+    audio)
+        action=$(printf '提高音量 %s%%\n降低音量 %s%%\n切换静音\n切换麦克风静音\n' "$step" "$step" | choose '声音') || exit 0
+        case "$action" in
+            提高*) exec "$0" louder ;;
+            降低*) exec "$0" quieter ;;
+            切换静音) exec "$0" mute ;;
+            切换麦克风*) exec "$0" mic ;;
+        esac ;;
+    brightness)
+        action=$(printf '调亮屏幕\n调暗屏幕\n' | choose '亮度') || exit 0
+        case "$action" in
+            调亮*) brightnessctl -c backlight set +5% || warn '当前屏幕不支持背光调节。' ;;
+            调暗*) brightnessctl -c backlight -n set 5%- || warn '当前屏幕不支持背光调节。' ;;
+        esac ;;
+    lock)
+        if [ -e /opt/g15/live ]; then
+            warn '临时桌面没有登录密码，离开前请关机。'
+        else
+            exec swaylock -c 172128
+        fi ;;
+    power)
+        action=$({
+            printf '返回桌面\n使用帮助与本机状态\n屏幕亮度\n'
+            if [ -e /opt/g15/live ]; then
+                printf '安装到硬盘…\n'
+            else
+                printf '锁定屏幕\n'
+            fi
+            printf '重新启动\n关闭电脑\n'
+        } | choose '电源') || exit 0
+        case "$action" in
+            使用*) exec foot g15-help ;;
+            屏幕*) exec "$0" brightness ;;
+            安装*) exec foot -H g15-install ;;
+            锁定*) exec "$0" lock ;;
+            关闭*) exec foot -H doas poweroff ;;
+            重新*) exec foot -H doas reboot ;;
+        esac ;;
+    proxy)
+        action=$(printf '查看代理状态\n开启代理\n关闭代理\n' | choose '代理') || exit 0
+        case "$action" in
+            查看*) exec foot -H g15-proxy ;;
+            开启*) exec foot -H g15-proxy on ;;
+            关闭*) exec foot -H g15-proxy off ;;
+        esac ;;
+    codex) exec foot -H g15-codex ;;
+    *) exit 2 ;;
+esac
