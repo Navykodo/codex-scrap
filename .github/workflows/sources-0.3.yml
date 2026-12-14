@@ -1,0 +1,41 @@
+name: Package verified SCRAP 0.3 sources
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sources-0.3.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Navykodo/codex-scrap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Obtain the public source inputs at the pinned revisions
+        run: |
+          set -eu
+          base=https://github.com/Navykodo/codex-scrap.git
+          git init -q
+          git fetch -q --no-tags --depth=1 "$base" refs/tags/scrap-0.3-pack-01
+          test "$(git rev-parse FETCH_HEAD)" = 01c6190bd1f37e4b2f4b78770749c507dfd28d2c
+          git checkout -q --detach FETCH_HEAD
+          git clone -q --depth=1 --branch scrap-0.3-source-inputs --single-branch "$base" inputs
+          test "$(git -C inputs rev-parse HEAD)" = 452257a0f990bf6654116aa6a4c944682826b76a
+          git fetch -q --no-tags --depth=1 "$base" refs/tags/scrap-0.3-sources
+          test "$(git rev-parse FETCH_HEAD)" = 587015649688d96398a84e97dbb727debddaf64a
+          git show FETCH_HEAD:scrap/archives/SHA256SUMS | cmp - SHA256SUMS
+          git show FETCH_HEAD:scrap/0.3/audit/inputs.tsv | cmp - inputs.tsv
+          git show FETCH_HEAD:scrap/0.3/audit/pins.tsv | cmp - pins.tsv
+      - name: Fetch the locked inputs and assemble the tar files
+        run: python3 -B build.py
+      - name: Check against the manifest published in the source tree
+        working-directory: release
+        run: sha256sum --check SHA256SUMS
+      - name: Publish the verified archives to this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create scrap-0.3-sources --repo Navykodo/codex-scrap --verify-tag --latest=false \
+            --title 'SCRAP 0.3 · 源码补发' \
+            --notes '先看 scrap.tar 中的中文说明。需要整套源码时，下载六个 tar、README.md 和 SHA256SUMS 并核对摘要。包含源码、配方、补丁、已知的三次硬盘更新和依赖资料。固件及上游预编译输入的边界见说明。原个人 ISO 不公开。' \
+            release/*.tar release/README.md release/SHA256SUMS
