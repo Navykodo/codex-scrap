@@ -1,0 +1,15 @@
+#!/bin/sh
+# Keep automatic fan control in the firmware.
+for m in platform_profile alienware-wmi; do
+    [ -d "/sys/module/$(echo "$m" | tr - _)" ] && continue
+    [ -e "/lib/$m.ko" ] && insmod "/lib/$m.ko" 2>>/var/log/profile.log
+done
+for f in /sys/firmware/acpi/platform_profile /sys/class/platform-profile/*/profile; do
+    choices=${f}_choices
+    [ -r "$choices" ] || choices=${f%/*}/choices
+    if [ -w "$f" ] && grep -qw balanced "$choices" 2>/dev/null; then
+        echo balanced >"$f" && { echo "Thermal profile: $(cat "$f")"; exit 0; }
+    fi
+done
+echo 'No writable balanced profile found; check core-info.'
+exit 1

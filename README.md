@@ -1,5 +1,11 @@
 # codex-scrap
 
+**当前版本 · [SCRAP Core 1，第一台机床](scrap/core1/)**
+
+在原有 Dell G15 5511 上并行试用。保留 0.3 默认启动，离线本体只进终端，用 `box` 打开开发环境。查看[安装和回退](scrap/core1/README.md)、[交接给 Codex](scrap/core1/AGENTS.md)或[从开机追到源码](scrap/core1/MAINTAIN.md)。下面的 0.3 源码和热修继续单独维护。
+
+## SCRAP 0.3
+
 SCRAP 的[可编辑源码](scrap/0.3/)、[完整源码分包](https://github.com/Navykodo/codex-scrap/releases/tag/scrap-0.3-sources)和[后续制盘流程](scrap/next/)都在这里。下方保留[原来的 Codex 热修](#在戴尔上安装)。两件事可以单独进行。
 
 ## 取回 SCRAP 0.3 源码

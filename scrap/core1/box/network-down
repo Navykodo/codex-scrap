@@ -1,0 +1,9 @@
+#!/bin/sh
+# The offline console never configures a network interface.
+for dev in /sys/class/net/*; do
+    name=${dev##*/}
+    [ "$name" != lo ] || continue
+    ip addr flush dev "$name" || :
+    ip link set dev "$name" down || :
+done
+ip link set lo down || :

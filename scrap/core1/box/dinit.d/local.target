@@ -1,0 +1,3 @@
+type = scripted
+command = /usr/bin/ip link set lo up
+stop-command = /opt/scrap/network-down

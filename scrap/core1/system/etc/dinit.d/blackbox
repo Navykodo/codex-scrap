@@ -1,0 +1,7 @@
+type = process
+command = /usr/libexec/scrap-box enter
+depends-on: local.target
+restart = false
+logfile = /var/log/box.log
+stop-timeout = 25
+options = signal-process-only

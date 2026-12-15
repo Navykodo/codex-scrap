@@ -1,0 +1,60 @@
+#!/bin/sh
+# The kernel runs this in RAM. No network or tool root is required.
+export PATH=/usr/bin:/bin HOME=/root LANG=C.UTF-8 TERM=linux
+umask 022
+mount -t devtmpfs devtmpfs /dev || exit 1
+exec </dev/console >/dev/console 2>&1
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mkdir -p /dev/pts /dev/shm
+mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm
+mount -t devpts devpts /dev/pts -o gid=5,mode=620
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /tmp
+mkdir -p /run/user /run/turnstiled /run/lock /run/doas /var/lib/turnstiled/linger
+chmod 700 /run/doas
+ln -sf /proc/self/fd /dev/fd
+ln -sf /proc/mounts /etc/mtab
+hostname scrap
+echo 'SCRAP Core 1 | offline console'
+# The installation pins the partition UUID. Never attach a different disk.
+uuid=$(cat /etc/scrap.uuid)
+n=0
+while [ "$n" -lt 15 ]; do
+    part=$(findfs "UUID=$uuid" 2>/dev/null) && [ -b "$part" ] && break
+    sleep 1; n=$((n+1))
+done
+if [ -b "$part" ] && mount -t ext4 -o noatime "$part" /state/disk; then
+    state=/state/disk/var/lib/scrap-core
+    if [ -f "$state/enabled" ] && [ -d "$state/home" ] && [ -f /state/disk/etc/shadow ]; then
+        mount --bind "$state/home" /home/scrap &&
+        mount --bind /state/disk/etc/shadow /etc/shadow &&
+        mount -o remount,bind,ro /etc/shadow &&
+        touch /run/core-ready
+    fi
+fi
+if [ ! -f /run/core-ready ]; then
+    echo 'Core state unavailable. Returning to the default boot entry in 12 seconds.'
+    sync; sleep 12; busybox reboot -f
+    while :; do sleep 60; done
+fi
+if [ -d /state/disk/opt/blackbox ]; then
+    mount --bind /state/disk/opt/blackbox /opt/blackbox &&
+    mount -o remount,bind,nosuid,nodev /opt/blackbox || echo "Blackbox unavailable"
+fi
+for area in src out; do
+    path=/state/disk/home/scrap/$area
+    if [ -d "$path" ] && [ ! -L "$path" ]; then
+        mkdir -p "/work/$area"
+        mount --bind "$path" "/work/$area" || :
+    fi
+done
+mkdir -p /usr/lib/firmware /usr/lib/modules
+mount -t cgroup2 cgroup2 /sys/fs/cgroup 2>/dev/null || :
+/usr/bin/g15-balance
+# Keep tty1 even when a serial console was added by the bootloader.
+case " $(cat /proc/cmdline) " in
+    *" console=ttyS0"*) echo 'waits-for: serial' >>/etc/dinit.d/boot ;;
+esac
+echo 'SCRAP Core ready | start dinit'
+exec /usr/bin/dinit -m -d /etc/dinit.d boot

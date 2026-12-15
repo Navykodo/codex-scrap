@@ -1,0 +1,10 @@
+#!/bin/sh
+# Leave the kernel's special initramfs mount before starting userspace.
+# A real root mount is required for nested mount and user namespaces.
+set -eu
+export PATH=/usr/bin:/bin
+mkdir /newroot
+mount -t tmpfs -o mode=0755 tmpfs /newroot
+tar -cf - bin dev etc home init lib lib64 opt proc root run sbin state sys tmp usr var |
+    tar -xf - -C /newroot
+exec busybox switch_root /newroot /usr/libexec/core-start

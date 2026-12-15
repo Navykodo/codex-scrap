@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+# udevd may still be creating the control socket when dinit starts this job.
+n=0
+until udevadm control --ping --timeout=2 2>/dev/null; do
+    n=$((n+1))
+    [ "$n" -lt 6 ] || { echo 'udevd did not accept control messages'; exit 1; }
+    sleep 1
+done
+# The offline console has no modprobe. Load the drivers requested indirectly.
+for m in cfg80211 iwlmvm tun algif_hash algif_skcipher algif_aead sha1 des_generic cmac ccm gcm; do modprobe "$m" || :; done
+udevadm trigger --type=subsystems --action=add
+udevadm trigger --type=devices --action=add
+udevadm settle --timeout=15 || :

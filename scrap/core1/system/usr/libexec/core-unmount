@@ -1,0 +1,6 @@
+#!/bin/sh
+sync
+for path in /opt/blackbox /work/src /work/out /home/scrap /etc/shadow /state/disk; do
+    umount "$path" 2>/dev/null || :
+done
+sync

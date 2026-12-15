@@ -1,0 +1,9 @@
+#!/bin/sh
+uname -a
+echo "Core origins: $(wc -l </etc/scrap.origins)"
+cat /etc/scrap.origins
+printf 'Platform: '
+cat /sys/firmware/acpi/platform_profile 2>/dev/null || echo unknown
+printf 'User runtime: %s\n' "${XDG_RUNTIME_DIR:-unknown}"
+df -h 2>/dev/null | grep -E "Filesystem|/home/scrap" || :
+box status

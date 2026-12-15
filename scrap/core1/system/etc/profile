@@ -1,0 +1,5 @@
+export PATH=/usr/bin:/bin LANG=C.UTF-8 EDITOR=vi
+umask 077
+case "$-" in
+ *i*) printf '\nSCRAP Core 1 | tty1 offline\n  box     box status     box stop\n  core-info     doas poweroff     doas reboot\n\n' ;;
+esac

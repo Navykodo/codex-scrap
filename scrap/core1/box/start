@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/bin:/bin HOME=/root LANG=C.UTF-8 TERM=linux
+umask 022
+# Mount proc for this PID namespace before starting nested user workloads.
+mount -t proc -o nosuid,nodev,noexec proc /proc
+mkdir -p /run/lock /run/user /run/dbus /run/udev /run/turnstiled /run/dhcpcd
+sd-tmpfiles --create --boot --prefix=/run || :
+if [ ! -s /etc/machine-id ]; then dbus-uuidgen --ensure=/etc/machine-id; fi
+set -- boot
+if [ -s /var/lib/g15-mihomo/config.yaml ]; then set -- "$@" g15-mihomo; fi
+exec dinit -s -o -d /opt/scrap/dinit.d -d /usr/lib/dinit.d "$@"

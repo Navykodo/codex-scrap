@@ -1,0 +1,9 @@
+type = internal
+depends-on: local.target
+waits-for: devices
+waits-for: dbus
+waits-for: turnstiled
+waits-for: elogind
+waits-for: iwd
+waits-for: dhcpcd
+waits-for: tty2

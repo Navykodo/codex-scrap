@@ -1,0 +1,5 @@
+type = process
+command = /usr/bin/turnstiled
+depends-on: local.target
+logfile = /var/log/turnstile.log
+restart = on-failure

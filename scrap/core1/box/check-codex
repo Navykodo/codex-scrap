@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+[ "$(id -u)" != 0 ] || { echo 'Log in on tty2 as scrap.'; exit 1; }
+sh /opt/scrap/check /opt/scrap/probe.py
+echo 'Codex and Code Mode passed the offline read/write test.'

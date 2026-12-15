@@ -1,0 +1,4 @@
+type = process
+command = /usr/bin/getty -L 38400 tty1 linux
+waits-for: turnstiled
+restart = true

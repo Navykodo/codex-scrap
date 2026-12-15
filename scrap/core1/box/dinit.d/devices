@@ -1,0 +1,6 @@
+type = scripted
+command = /opt/scrap/devices
+depends-on: udevd
+before: tty2
+before: iwd
+before: dhcpcd

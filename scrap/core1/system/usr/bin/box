@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+case "${1:-start}" in
+    status)
+        if [ -x /opt/blackbox/current/usr/bin/bwrap ]; then
+            printf 'Tool root: %s\n' "$(readlink /opt/blackbox/current)"
+        else
+            echo 'Tool root is offline.'
+        fi
+        [ ! -f /run/scrap-box.pid ] || echo 'Work session requested. See /var/log/box.log.'
+        ;;
+    start|stop)
+        if [ "$(id -u)" != 0 ]; then exec doas /usr/bin/box "${1:-start}"; fi
+        if [ "${1:-start}" = start ]; then
+            [ -x /opt/blackbox/current/usr/bin/bwrap ] || { echo 'No tool root. Boot SCRAP 0.3 and run scrap-deploy refresh-box.'; exit 1; }
+            dinitctl start blackbox
+            n=0
+            until dinitctl -p /run/scrap-box/dinitctl is-started tty2 >/dev/null 2>&1; do
+                if ! dinitctl is-started blackbox >/dev/null 2>&1 || [ "$n" -ge 35 ]; then
+                    echo "See /var/log/box.log. Use box stop before retrying." >&2; exit 1
+                fi
+                n=$((n+1)); sleep 1
+            done
+            chvt 2
+            echo 'Blackbox requested on tty2. Return with Ctrl+Alt+F1.'
+        else
+            dinitctl stop blackbox
+            chvt 1 || :
+        fi ;;
+    *) echo 'Usage: box [start|stop|status]' >&2; exit 2 ;;
+esac

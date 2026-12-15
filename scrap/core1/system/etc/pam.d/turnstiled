@@ -1,0 +1,2 @@
+auth required pam_rootok.so
+session required pam_turnstile.so turnstiled

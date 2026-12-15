@@ -1,0 +1,7 @@
+type = process
+command = /usr/lib/agetty-service tty2
+depends-on: local.target
+waits-for: turnstiled
+waits-for: elogind
+restart = true
+termsignal = HUP

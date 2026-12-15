@@ -1,0 +1,3 @@
+type = scripted
+command = /usr/bin/true
+stop-command = /usr/libexec/core-unmount
